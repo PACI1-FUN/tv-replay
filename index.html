@@ -397,7 +397,7 @@ const REPLAY_DAYS = 7;
 const DAY_START_HOUR = 5;          // Fernsehtag: 05:00 bis 05:00
 const BATCH = 12;                  // Sender pro Anfrage
 const LS_SETTINGS = "tvr:settings";
-const CACHE_VERSION = "v3";        // bei Änderungen an der Einteilung erhöhen → Zwischenspeicher wird neu aufgebaut
+const CACHE_VERSION = "v4";        // bei Änderungen an der Einteilung erhöhen → Zwischenspeicher wird neu aufgebaut
 
 /* ---------- Zustand ---------- */
 const store = {
@@ -625,7 +625,10 @@ function toAiring(b, chId) {
     id: b.Identifier, ch: chId, start, end, dur, type, category,
     title: d.Title, sub: d.Subtitle || "",
     summary: (d.Summary || d.ShortSummary || "").slice(0, fiction ? 600 : 350),
-    year: fiction ? (d.ReleaseDate || "").slice(0, 4) : "", country: fiction ? d.Country || "" : "",
+    year: fiction ? (d.ReleaseDate || "").slice(0, 4) : "",
+    // Erscheinungsdatum für die Sortierung: Film = Jahr (Swisscom liefert nur das Jahr), sonst Datum der Folge/Sendung
+    released: type === "movie" ? (d.ReleaseDate || "").slice(0, 4) : (d.ReleaseDate || "").slice(0, 10),
+    country: fiction ? d.Country || "" : "",
     age: d.AgeRestrictionRating || "",
     rating: rating && rating > 0 ? rating : null,
     img: pickImage(c.Nodes?.Items || []),
@@ -717,12 +720,16 @@ function buildGroups(list) {
     const plats = PLATFORMS.map(p => p.key).filter(k => arr.some(a => channelById.get(a.ch).on.includes(k)));
     const rating = Math.max(0, ...arr.map(a => a.rating || 0)) || null;
     const withSummary = arr.find(a => a.summary) || rep;
-    return { key, airings: arr, rep, plats, rating, summary: withSummary.summary, img: rep.img || arr.find(a => a.img)?.img };
+    const released = arr.reduce((m, a) => (a.released || "") > m ? a.released : m, "");   // neueste Folge
+    return { key, airings: arr, rep, plats, rating, released, summary: withSummary.summary, img: rep.img || arr.find(a => a.img)?.img };
   });
 }
 
+// Neueste zuerst: Film nach Erscheinungsjahr, Serie nach Datum der neuesten Folge; ohne Datum zuunterst.
+// Bei gleichem Datum entscheidet die Sendezeit (wie bisher).
 function sorter(a, b) {
-  return view.day === "week" ? b.rep.start - a.rep.start : a.rep.start - b.rep.start;
+  return (b.released || "").localeCompare(a.released || "")
+    || (view.day === "week" ? b.rep.start - a.rep.start : a.rep.start - b.rep.start);
 }
 
 function render() {
