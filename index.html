@@ -120,6 +120,32 @@
   .links a { text-decoration: none; }
   h4 { margin: 16px 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
 
+  /* ---------- Hilfe-Knopf ---------- */
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .helpbtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
+    display: grid; place-items: center; text-decoration: none; font-weight: 800; font-size: 15px; color: var(--accent); }
+  .helpbtn:hover { border-color: var(--hover); background: var(--panel-2); }
+
+  /* ---------- Reihenfolge der Kategorien ---------- */
+  #orderDlg { max-width: min(460px, calc(100vw - 32px)); }
+  .order-wrap { padding: 22px 24px 20px; }
+  .order-wrap h2 { margin: 0 0 4px; font-size: 20px; }
+  .order-wrap > p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  .order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 60vh; overflow-y: auto; }
+  .order-list li { display: flex; align-items: center; gap: 10px; background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 6px 8px 6px 12px; }
+  .order-list li.prio { border-color: var(--accent); }
+  .order-list .num { width: 22px; color: var(--muted); font-size: 13px; text-align: right; flex: none; }
+  .order-list .name { flex: 1; font-weight: 600; }
+  .order-list button { border: 1px solid var(--line); background: var(--panel); color: var(--text); width: 36px; height: 32px;
+    border-radius: 8px; cursor: pointer; font-size: 15px; padding: 0; }
+  .order-list button:hover:not(:disabled) { border-color: var(--hover); background: var(--royal); }
+  .order-list button:disabled { opacity: .25; cursor: default; }
+  .order-list li.moved { animation: flash .5s; }
+  @keyframes flash { from { background: var(--royal); } to { background: var(--panel-2); } }
+  .order-actions { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
+  .order-actions .grow { flex: 1; }
+
   footer { max-width: 1400px; margin: 0 auto; padding: 20px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
 
   @media (max-width: 640px) {
@@ -137,8 +163,11 @@
 <header>
   <div class="bar">
     <div class="brand">
-      <h1>TV Replay</h1>
-      <div class="sub" id="range">–</div>
+      <div>
+        <h1>TV Replay</h1>
+        <div class="sub" id="range">–</div>
+      </div>
+      <a class="helpbtn" href="hilfe.html" title="Hilfe / Bedienung" aria-label="Hilfe">?</a>
     </div>
     <div class="controls">
       <div id="platformChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
@@ -148,6 +177,7 @@
         <button data-v="tv">Serien</button>
       </div>
       <input class="search" id="search" type="search" placeholder="Titel, Sender…">
+      <button class="icon-btn" id="orderBtn" title="Reihenfolge der Kategorien festlegen">⇅ Kategorien</button>
       <button class="icon-btn" id="reloadBtn" title="Neu laden">↻ Aktualisieren</button>
       <button class="icon-btn" id="settingsBtn" title="Einstellungen">⚙︎</button>
     </div>
@@ -184,6 +214,7 @@
 </dialog>
 
 <dialog id="detailDlg"></dialog>
+<dialog id="orderDlg"></dialog>
 
 <script>
 "use strict";
@@ -333,9 +364,9 @@ const CHANNELS = [
 ];
 const LANGS = { de: "Deutsch", en: "Englisch", fr: "Französisch", it: "Italienisch" };
 
-// Reihenfolge der Kategorien: Thriller, Krimi, Sci-Fi zuerst (wie „Neu im Stream“),
-// Nachrichten und Sport direkt nach Komödie, danach die übrigen Sendungen
-const CATEGORY_ORDER = [
+// Standard-Reihenfolge der Kategorien: Thriller, Krimi, Sci-Fi zuerst, Nachrichten und Sport direkt
+// nach Komödie, danach die übrigen Sendungen – in der App über „⇅ Kategorien“ änderbar
+const DEFAULT_ORDER = [
   "Thriller", "Krimi", "Science-Fiction",
   "Action", "Drama", "Komödie", "Nachrichten", "Sport",
   "Horror", "Mystery", "Fantasy", "Abenteuer",
@@ -344,7 +375,6 @@ const CATEGORY_ORDER = [
   "Magazin & Ratgeber", "Reality", "Musik", "Kultur", "Religion",
   "Teleshopping & Erotik", "Sonstige",
 ];
-const PRIORITY_CATS = new Set(["Thriller", "Krimi", "Science-Fiction"]);
 // Kategorien, die als Film bzw. Serie gelten (alles andere: Doku oder Info & Show)
 const FICTION_CATS = new Set(["Thriller", "Krimi", "Science-Fiction", "Action", "Drama", "Komödie", "Horror",
   "Mystery", "Fantasy", "Abenteuer", "Romantik", "Animation", "Familie & Kinder", "Historie & Krieg", "Western"]);
@@ -397,6 +427,7 @@ const REPLAY_DAYS = 7;
 const DAY_START_HOUR = 5;          // Fernsehtag: 05:00 bis 05:00
 const BATCH = 12;                  // Sender pro Anfrage
 const LS_SETTINGS = "tvr:settings";
+const LS_ORDER = "tvr:catorder";
 const CACHE_VERSION = "v4";        // bei Änderungen an der Einteilung erhöhen → Zwischenspeicher wird neu aufgebaut
 
 /* ---------- Zustand ---------- */
@@ -409,6 +440,17 @@ const store = {
 let settings = Object.assign({ langs: ["de"], hideShop: true, prefetch: true }, store.get(LS_SETTINGS) || {});
 const dayData = new Map();         // "YYYY-MM-DD" → { sig, t, list: Ausstrahlungen }
 let airings = [];
+/* ---------- Reihenfolge der Kategorien (vom Benutzer änderbar, auf dem Gerät gespeichert) ---------- */
+// Gespeicherte Reihenfolge übernehmen; unbekannte Namen weglassen, neue Kategorien hinten anfügen.
+// Die Reihenfolge bestimmt nur, in welcher Abfolge die Kategorien erscheinen. In welche Kategorie
+// eine Sendung kommt, bestimmt ihr Hauptgenre (z. B. Tatort → Krimi).
+function loadOrder() {
+  const saved = (store.get(LS_ORDER) || []).filter(c => DEFAULT_ORDER.includes(c));
+  return [...new Set([...saved, ...DEFAULT_ORDER])];
+}
+let CATEGORY_ORDER = loadOrder();
+const isPrio = cat => CATEGORY_ORDER.indexOf(cat) < 3;   // die ersten drei werden hervorgehoben
+
 const view = { day: 0, platform: "all", type: "all", q: "" };   // day: 0 = heute … 7, "week" = alle
 let loadToken = 0;
 
@@ -743,7 +785,7 @@ function render() {
     if (!arr.length) continue;
     arr.sort(sorter);
     const id = "cat-" + cat.replace(/[^a-z]/gi, "");
-    nav.push(`<a class="chip ${PRIORITY_CATS.has(cat) ? "prio" : ""}" href="#${id}" data-cat="${id}">${esc(cat)} <b>${arr.length}</b></a>`);
+    nav.push(`<a class="chip ${isPrio(cat) ? "prio" : ""}" href="#${id}" data-cat="${id}">${esc(cat)} <b>${arr.length}</b></a>`);
     html.push(`<section class="cat" id="${id}"><h2>${esc(cat)} <small>${arr.length} Titel</small></h2><div class="grid">${arr.map(cardHtml).join("")}</div></section>`);
   }
   $("#catNav").innerHTML = nav.join("");
@@ -927,6 +969,42 @@ $("#settingsForm").addEventListener("submit", () => {
 $("#settingsCancel").onclick = () => $("#settingsDlg").close();
 $("#settingsBtn").onclick = openSettings;
 $("#reloadBtn").onclick = () => load(true);
+
+/* ---------- Dialog: Reihenfolge der Kategorien ---------- */
+function renderOrderDlg(movedCat) {
+  const n = CATEGORY_ORDER.length;
+  $("#orderDlg").innerHTML = `<div class="order-wrap">
+    <h2>Reihenfolge der Kategorien</h2>
+    <p>Mit ▲ und ▼ verschieben. Die Kategorien erscheinen in dieser Reihenfolge; die ersten drei werden hervorgehoben.</p>
+    <ol class="order-list">${CATEGORY_ORDER.map((c, i) => `
+      <li class="${i < 3 ? "prio" : ""} ${c === movedCat ? "moved" : ""}">
+        <span class="num">${i + 1}.</span><span class="name">${esc(c)}</span>
+        <button data-mv="${i}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="${esc(c)} nach oben">▲</button>
+        <button data-mv="${i}" data-d="1" ${i === n - 1 ? "disabled" : ""} aria-label="${esc(c)} nach unten">▼</button>
+      </li>`).join("")}</ol>
+    <div class="order-actions">
+      <button class="icon-btn" data-reset>Standard wiederherstellen</button>
+      <span class="grow"></span>
+      <button class="primary" data-done>Fertig</button>
+    </div></div>`;
+}
+function saveOrder() { store.set(LS_ORDER, CATEGORY_ORDER); }
+$("#orderBtn").onclick = () => { renderOrderDlg(); $("#orderDlg").showModal(); };
+$("#orderDlg").addEventListener("click", e => {
+  const dlg = $("#orderDlg");
+  if (e.target === dlg || e.target.closest("[data-done]")) { dlg.close(); return; }
+  if (e.target.closest("[data-reset]")) { CATEGORY_ORDER = [...DEFAULT_ORDER]; saveOrder(); renderOrderDlg(); return; }
+  const b = e.target.closest("[data-mv]"); if (!b) return;
+  const i = Number(b.dataset.mv), j = i + Number(b.dataset.d);
+  if (j < 0 || j >= CATEGORY_ORDER.length) return;
+  const list = dlg.querySelector(".order-list"), scroll = list.scrollTop;
+  [CATEGORY_ORDER[i], CATEGORY_ORDER[j]] = [CATEGORY_ORDER[j], CATEGORY_ORDER[i]];
+  saveOrder();
+  renderOrderDlg(CATEGORY_ORDER[j]);
+  dlg.querySelector(".order-list").scrollTop = scroll;
+  dlg.querySelector(`[data-mv="${j}"][data-d="${b.dataset.d}"]`)?.focus();
+});
+$("#orderDlg").addEventListener("close", () => { if (airings.length) render(); });
 
 /* ---------- Filter-Events ---------- */
 $("#platformChips").addEventListener("click", e => {
