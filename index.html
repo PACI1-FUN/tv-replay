@@ -1,220 +1,223 @@
 <!doctype html>
-<html lang="de">
+<html lang="de-CH" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1d5e">
-<title>TV Replay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121315">
+<title>TV-Replay</title>
+<meta name="description" content="Was jetzt läuft, was heute noch kommt und welches Replay bald verschwindet.">
+<meta name="apple-mobile-web-app-title" content="TV-Replay">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
-  :root {
-    --bg: #0b1d5e;        /* Königsblau, dunkel */
-    --panel: #13297a;
-    --panel-2: #1a3490;
-    --line: #2c48a8;
-    --hover: #5a7be0;
-    --text: #f3f6ff;
-    --muted: #b3c0ea;
-    --royal: #4169e1;     /* Königsblau */
-    --accent: #f5c518;
-    --good: #3ecf8e;
-    --mid: #f5b84a;
-    --bad: #ef5d5d;
-    --radius: 12px;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
-  button, input, select { font: inherit; color: inherit; }
-  a { color: inherit; }
+/* SIMPX-Design: App-Farbe nur für aktiven Tab, „+“ und Fälliges. Tokens siehe .claude/skills/simpx-ui-app */
+@font-face { font-family: Fredoka; src: url(fonts/fredoka-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); font-weight: 700 800; font-display: swap; }
+:root {
+  --bg: #F7F8FA; --card: #FFFFFF; --text: #16181D; --muted: #6B7280; --line: #E8EAEE; --ring: #CDD2D9; --done: #A3AAB3; --chip: #EEF0F3; --tab: #FFFFFF;
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.06);
+  --accent: #3F5BD9; --accent-text: #3F5BD9;
+  --t-indigo: #E3E8FC; --t-sun: #FFF3D1; --t-rose: #FFE5EC; --t-lilac: #EEE8FF; --t-mint: #DFF5EE; --t-gray: #EEF0F3;
+  --party-1: #E3E8FC; --party-2: #FFF3D1; --good: #1D7A4C; --mid: #8A5A00; --bad: #C62F3B;
+  --tabbar: calc(76px + env(safe-area-inset-bottom, 0px)); --max: 1080px;
+  --font-head: Fredoka, system-ui, sans-serif, "Noto Color Emoji";
+  --font-body: Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Noto Color Emoji";
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #121315; --card: #1C1E21; --text: #F2F3F5; --muted: #9AA0A8; --line: #2A2D31; --ring: #474C53; --done: #5C626A; --chip: #25282C; --tab: #18191C;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.3);
+  --accent-text: #8EA1F7;
+  --t-indigo: #232A48; --t-sun: #3A3320; --t-rose: #3A2229; --t-lilac: #2B2740; --t-mint: #1C3530; --t-gray: #26292D;
+  --party-1: #232A48; --party-2: #3A3320; --good: #5CCB93; --mid: #F0BC5E; --bad: #FF8A8F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overscroll-behavior-x: none; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body); font-weight: 600; font-size: 15px; line-height: 1.45; background: var(--bg); color: var(--text); min-height: 100vh; min-height: 100dvh;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; }
+[hidden] { display: none !important; }
+.hint { color: var(--muted); font-size: 13.5px; }
+.page { max-width: var(--max); margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--tabbar) + 104px) max(16px, env(safe-area-inset-left, 0px)); }
+.page-head { padding: 0 4px 6px; display: flex; align-items: flex-start; gap: 10px; }
+.page-head > div { flex: 1; min-width: 0; }
+.page-head h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.page-head p { color: var(--muted); margin-top: 4px; }
 
-  header { position: sticky; top: 0; z-index: 20; background: rgba(11,29,94,.94);
-    backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .bar { max-width: 1400px; margin: 0 auto; padding: 14px 20px 10px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-  .brand h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
-  .brand .sub { color: var(--muted); font-size: 13px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
-  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px;
-    cursor: pointer; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; user-select: none; }
-  .chip .dot { width: 9px; height: 9px; border-radius: 50%; }
-  .chip.active { background: var(--royal); color: #fff; border-color: #8fa8ff; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-  .seg button { background: var(--panel); border: 0; padding: 5px 12px; cursor: pointer; font-size: 13px; }
-  .seg button.active { background: var(--royal); color: #fff; }
-  .icon-btn { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
-  .icon-btn:hover, .chip:hover { border-color: var(--hover); }
-  select.icon-btn { appearance: none; padding-right: 12px; }
-  input.search { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; width: 170px; font-size: 13px; }
-  nav.days, nav.cats { max-width: 1400px; margin: 0 auto; padding: 0 20px 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  nav.days::-webkit-scrollbar, nav.cats::-webkit-scrollbar { display: none; }
-  nav.days .chip, nav.cats .chip { white-space: nowrap; text-decoration: none; }
-  nav.days .chip b { font-weight: 600; }
-  nav.days .chip.today:not(.active) { border-color: var(--accent); }
-  nav.days .chip.ready:not(.active)::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
-  nav.days .sep { flex: 0 0 1px; background: var(--line); margin: 4px 4px; }
-  nav.cats .chip b { color: var(--muted); font-weight: 500; }
-  nav.cats .chip.prio { border-color: var(--accent); }
+/* Kopfkarte: laufende Sendung */
+.feat { position: relative; display: block; width: 100%; height: 236px; border: 0; padding: 0; border-radius: 24px; overflow: hidden; margin-top: 10px; box-shadow: var(--shadow); text-align: left; color: #fff;
+  background: radial-gradient(circle at 80% 20%, #2BC0E4, #1B3A8C 50%, #0D1433 95%); }
+.feat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.feat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(8,11,28,.1) 20%, rgba(8,11,28,.88) 85%); }
+.feat .pe { position: absolute; right: 22px; top: 30px; font-size: 80px; line-height: 1; }
+.feat .badge { position: absolute; z-index: 1; top: 14px; left: 14px; background: rgba(0,0,0,.6); border-radius: 12px; padding: 5px 10px; font-size: 13px; font-weight: 800; }
+.feat .meta { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 16px; }
+.feat span { display: block; }
+.feat .k { font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.feat .t { font: 600 28px/1.08 var(--font-head); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.feat .s { font-size: 14px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feat .live { height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin-top: 10px; overflow: hidden; }
+.feat .live i { display: block; height: 100%; background: #fff; }
+@media (min-width: 700px) { .feat { height: 340px; } }
 
-  main { max-width: 1400px; margin: 0 auto; padding: 8px 20px 60px; }
-  main:has(section.cat)::after { content: ""; display: block; height: 60vh; }
-  section.cat { margin-top: 28px; scroll-margin-top: 180px; }
-  section.cat h2 { font-size: 20px; margin: 0 0 12px; display: flex; align-items: baseline; gap: 10px; }
-  section.cat h2 small { color: var(--muted); font-weight: 400; font-size: 14px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+/* Abschnitt und Karte */
+.sec { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 600 17px/1.3 var(--font-head); margin: 22px 4px 10px; }
+.pill { font: 800 12.5px/1.4 var(--font-body); color: var(--muted); background: var(--chip); border: 0; border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
+button.pill { min-height: 36px; margin: -8px 0; border-radius: 12px; padding: 3px 12px; color: var(--text); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 4px; padding-right: 12px; min-height: 76px; min-width: 0; }
+#content .card { content-visibility: auto; contain-intrinsic-size: auto 78px; }
+.card-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: none; border: 0; padding: 12px 6px 12px 12px; text-align: left; border-radius: 16px; min-height: 76px; text-decoration: none; }
+.tile { position: relative; width: 52px; height: 52px; border-radius: 14px; flex: none; display: grid; place-items: center; overflow: hidden; font-size: 26px; line-height: 1; background: var(--t-gray); }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .time { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,.68); color: #fff; font: 800 10.5px/1.45 var(--font-body); border-radius: 6px; padding: 0 5px; }
+.mid { flex: 1; min-width: 0; display: block; }
+.title, .line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.title { font-size: 16.5px; line-height: 1.25; font-weight: 800; letter-spacing: -.005em; }
+.line { font-size: 14px; line-height: 1.35; color: var(--muted); margin-top: 2px; }
+.check { width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid var(--ring); background: none; flex: none; display: grid; place-items: center; color: transparent; padding: 0; transition: background .15s, transform .15s; }
+.check:active { transform: scale(.92); }
+.check svg { width: 20px; height: 20px; }
+.is-due .line { color: var(--accent-text); font-weight: 800; }
+.is-due .check { border: 3px solid var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent); }
+.is-done .check { background: var(--done); border-color: var(--done); color: #fff; }
+.is-done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.is-done .tile, .is-gone .tile { filter: grayscale(.6); opacity: .7; }
+.is-gone .title { color: var(--muted); }
+.chev { color: var(--ring); flex: none; width: 20px; height: 20px; }
+.dayline { font: 600 15px/1.3 var(--font-head); color: var(--muted); margin: 18px 4px 8px; display: flex; align-items: center; gap: 8px; }
+.dayline::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-  .card { display: flex; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 12px; cursor: pointer; transition: border-color .15s, transform .15s; min-width: 0; }
-  .card { content-visibility: auto; contain-intrinsic-size: auto 194px; }
-  .card:hover { border-color: var(--hover); transform: translateY(-2px); }
-  .poster { position: relative; flex: 0 0 132px; min-height: 168px; border-radius: 8px; overflow: hidden; background: var(--panel-2); }
-  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .poster .noimg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; padding: 8px; }
-  .poster .time { position: absolute; left: 6px; top: 6px; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--royal); }
-  .info { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-  .info h3 { margin: 0; font-size: 16px; line-height: 1.25; }
-  .info .subt { color: var(--muted); font-size: 12.5px; margin-top: -3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .meta { color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-  .badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); }
-  .badge.new { background: #2b2410; border-color: #6b5a1a; color: var(--accent); }
-  .badge.live { background: #3a1212; border-color: #7a2020; color: #ff7a7a; }
-  .badge.replay { background: #0f2a20; border-color: #1f5a40; color: var(--good); }
-  .badge.soon { background: #14213a; border-color: #23406e; color: #8fb6ff; }
-  .badge.gone { color: var(--muted); }
-  .plat { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; color: #fff; }
-  .abstract { font-size: 13.5px; color: #d5ddf7; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
-  .ratings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; align-items: center; }
-  .score { font-size: 12px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: rgba(5,14,50,.8); display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
-  .score.g { color: var(--good); } .score.m { color: var(--mid); } .score.b { color: var(--bad); } .score.n { color: var(--muted); font-weight: 500; }
-  .more { font-size: 12px; color: var(--muted); }
+/* Leere Listen, Laden, Feier */
+.status { text-align: center; color: var(--muted); padding: 48px 20px; }
+.status .em { font-size: 54px; line-height: 1.2; }
+.status h2 { font-size: 22px; color: var(--text); margin: 6px 0; }
+.status .primary, .status .secondary { max-width: 340px; margin: 18px auto 0; }
+.status .bar { max-width: 260px; margin: 14px auto 0; }
+.party { position: relative; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); background: linear-gradient(160deg, var(--party-1), var(--party-2)); padding: 26px 20px; text-align: center; margin: 10px 0 14px; }
+.party > svg { position: absolute; inset: 0; }
+.party > div { position: relative; }
+.party .em { font-size: 54px; line-height: 1.15; }
+.party h2 { font-size: 26px; }
+.party p { font-weight: 700; margin-top: 4px; }
 
-  .status { text-align: center; color: var(--muted); padding: 60px 20px; }
-  .spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: #fff; border-radius: 50%;
-    animation: spin 0.8s linear infinite; margin: 0 auto 14px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .progress { width: 260px; height: 4px; background: var(--line); border-radius: 4px; margin: 12px auto 0; overflow: hidden; }
-  .progress div { height: 100%; background: var(--royal); width: 0; transition: width .2s; }
-  .primary { background: var(--royal); color: #fff; border: 0; border-radius: 999px; padding: 8px 18px; font-weight: 600; cursor: pointer; }
-  .error { color: var(--bad); }
+/* Knöpfe, Chips, Felder */
+.primary, .secondary { min-height: 56px; border-radius: 18px; border: 0; width: 100%; font-weight: 800; font-size: 17px; padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; text-decoration: none; }
+.primary { background: var(--text); color: var(--bg); }
+.primary:disabled { opacity: .35; }
+.secondary { background: var(--card); box-shadow: var(--shadow); font-size: 16.5px; }
+.secondary svg { width: 20px; height: 20px; flex: none; }
+.secondary[aria-pressed="true"] svg.fill { fill: currentColor; }
+.link { background: none; border: 0; color: var(--muted); font-weight: 800; font-size: 14.5px; padding: 10px 8px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.danger { color: var(--bad); }
+.stack { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.pair { display: flex; gap: 10px; margin-top: 10px; } .pair > * { flex: 1; min-width: 0; padding: 10px 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 5px 16px 7px; }
+.chips.scroll::-webkit-scrollbar { display: none; }
+.chip { min-height: 40px; padding: 6px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); border: 0; font-size: 14.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; text-align: left; text-decoration: none; }
+.scroll .chip { white-space: nowrap; flex: none; }
+.chip b { color: var(--muted); font-weight: 600; font-size: 13px; }
+.chip.on { background: var(--text); color: var(--bg); } .chip.on b { color: inherit; opacity: .75; }
+.chip.ready:not(.on)::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+.sheet .chip, .sheet .secondary, .sheet .seg { box-shadow: none; background: var(--chip); }
+.sheet .chip.on { background: var(--text); }
+.seg { display: flex; background: var(--card); box-shadow: var(--shadow); border-radius: 16px; padding: 4px; }
+.seg button { flex: 1; border: 0; background: none; min-height: 44px; border-radius: 12px; font-size: 14.5px; font-weight: 700; padding: 4px; }
+.seg button.on { background: var(--text); color: var(--bg); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.field > label { font-size: 14px; color: var(--muted); padding-left: 4px; }
+input:not([type="file"]), select { font: 700 16px/1.4 var(--font-body); color: var(--text); background: var(--card); border: 0; box-shadow: var(--shadow); border-radius: 16px; padding: 10px 16px; min-height: 52px; width: 100%; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+.sheet input:not([type="file"]), .sheet select { box-shadow: none; background: var(--chip); }
+input::placeholder { color: var(--muted); font-weight: 600; opacity: 1; }
+.round { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--chip); display: grid; place-items: center; padding: 0; flex: none; }
+.round svg { width: 20px; height: 20px; }
+.round:disabled { opacity: .3; }
+.round.dot::after { content: ""; position: absolute; right: 1px; top: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--text); border: 2px solid var(--bg); }
+.sheet .round.heart { background: none; } .round.heart[aria-pressed="true"] svg { fill: currentColor; }
+.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--ring); position: relative; flex: none; margin-right: 6px; }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+[aria-checked="true"] .switch { background: var(--text); } [aria-checked="true"] .switch::after { transform: translateX(20px); background: var(--bg); }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar i { display: block; width: 0; height: 100%; border-radius: 4px; background: var(--text); transition: width .25s; }
 
-  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 0; max-width: min(820px, calc(100vw - 32px)); width: 100%; }
-  dialog::backdrop { background: rgba(3,10,40,.75); }
-  .form { padding: 24px; display: grid; gap: 14px; }
-  .form h2 { margin: 0; }
-  .form label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
-  .form fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-  .form legend { font-size: 13px; color: var(--muted); padding: 0 6px; }
-  .form fieldset label { display: inline-flex; gap: 6px; align-items: center; color: var(--text); font-size: 14px; }
-  .form .actions { display: flex; justify-content: flex-end; gap: 8px; }
-  .hint { font-size: 12px; color: var(--muted); }
+/* Einstieg */
+.welcome { max-width: 640px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(28px + env(safe-area-inset-top, 0px)) 16px 0; }
+.welcome .copy { flex: 1; padding-bottom: 20px; }
+.mark { display: flex; align-items: center; gap: 7px; font: 600 16px var(--font-head); letter-spacing: .04em; margin: 0 4px 12px; }
+.welcome h1 { font-size: 28px; line-height: 1.15; margin: 0 4px; }
+.welcome p { color: var(--muted); margin: 8px 4px 16px; font-size: 16px; }
+.welcome .foot { position: sticky; bottom: 0; padding: 14px 4px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--bg) 14px); text-align: center; }
+.prov { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pv { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 12px; border: 2.5px solid transparent; display: flex; gap: 12px; align-items: center; text-align: left; min-width: 0; }
+.pv.on { border-color: var(--text); } .sheet .pv { background: var(--chip); box-shadow: none; }
+.pv .lg { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 14px; flex: none; }
+.pv b { display: block; font-weight: 800; line-height: 1.15; } .pv small { color: var(--muted); font-size: 12.5px; }
 
-  .detail-hero { position: relative; aspect-ratio: 16/7; background: var(--panel-2) center/cover no-repeat; }
-  .detail-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--panel)); }
-  .detail-close { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(0,0,0,.6); border: 0; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 18px; color: #fff; }
-  .detail-body { padding: 0 24px 24px; margin-top: -40px; position: relative; z-index: 1; }
-  .detail-body h2 { margin: 0 0 4px; font-size: 24px; }
-  .detail-body p.overview { color: #dde4fa; }
-  .airings { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
-  .airings li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
-  .airings li .when { font-weight: 600; min-width: 150px; }
-  .airings li .ep { color: var(--muted); flex-basis: 100%; font-size: 12px; }
-  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .links a { text-decoration: none; }
-  h4 { margin: 16px 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
+/* Programm */
+.tools { display: flex; gap: 8px; align-items: center; margin: 10px 0; } .tools input { flex: 1; } .tools .round { width: 52px; height: 52px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.sticky { position: sticky; top: 0; z-index: 10; background: var(--bg); margin: 0 -16px; padding: max(6px, env(safe-area-inset-top, 0px)) 16px 2px; }
+#content:has(section.cat)::after { content: ""; display: block; height: 50vh; }
 
-  /* ---------- Hilfe-Knopf ---------- */
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .helpbtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
-    display: grid; place-items: center; text-decoration: none; font-weight: 800; font-size: 15px; color: var(--accent); }
-  .helpbtn:hover { border-color: var(--hover); background: var(--panel-2); }
+/* Tab-Leiste und „+“ */
+.tabbar { position: fixed; inset: auto 0 0; z-index: 20; height: var(--tabbar); background: var(--tab); border-top: 1px solid var(--line); }
+.tabbar div { max-width: 640px; margin: 0 auto; display: flex; padding: 8px max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
+.tabbar button { flex: 1; min-width: 0; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.tabbar .ic { width: 58px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.tabbar svg { width: 22px; height: 22px; }
+.tabbar [aria-current] { color: var(--accent-text); } .tabbar [aria-current] .ic { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.fab { position: fixed; z-index: 19; right: max(20px, calc(50vw - 524px)); bottom: calc(var(--tabbar) + 16px); width: 62px; height: 62px; border-radius: 22px; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; transform: rotate(-4deg); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent); }
+.fab svg { width: 28px; height: 28px; }
 
-  /* ---------- Reihenfolge der Kategorien ---------- */
-  #orderDlg { max-width: min(460px, calc(100vw - 32px)); }
-  .order-wrap { padding: 22px 24px 20px; }
-  .order-wrap h2 { margin: 0 0 4px; font-size: 20px; }
-  .order-wrap > p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-  .order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 60vh; overflow-y: auto; }
-  .order-list li { display: flex; align-items: center; gap: 10px; background: var(--panel-2); border: 1px solid var(--line);
-    border-radius: 10px; padding: 6px 8px 6px 12px; }
-  .order-list li.prio { border-color: var(--accent); }
-  .order-list .num { width: 22px; color: var(--muted); font-size: 13px; text-align: right; flex: none; }
-  .order-list .name { flex: 1; font-weight: 600; }
-  .order-list button { border: 1px solid var(--line); background: var(--panel); color: var(--text); width: 36px; height: 32px;
-    border-radius: 8px; cursor: pointer; font-size: 15px; padding: 0; }
-  .order-list button:hover:not(:disabled) { border-color: var(--hover); background: var(--royal); }
-  .order-list button:disabled { opacity: .25; cursor: default; }
-  .order-list li.moved { animation: flash .5s; }
-  @keyframes flash { from { background: var(--royal); } to { background: var(--panel-2); } }
-  .order-actions { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
-  .order-actions .grow { flex: 1; }
+/* Bottom-Sheet */
+.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 640px; max-height: min(90vh, 90dvh); background: var(--card); color: var(--text); border-radius: 26px 26px 0 0; overflow: hidden; }
+.sheet::backdrop { background: rgba(10,12,16,.6); }
+.sheet[open] { display: flex; flex-direction: column; animation: up .22s ease-out; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 12px 8px 20px; }
+.sheet-head h2 { flex: 1; font-size: 22px; line-height: 1.2; padding-top: 8px; overflow-wrap: anywhere; outline: 0; }
+.sheet-body { overflow-y: auto; padding: 0 20px calc(22px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+.sheet h3 { font-size: 16px; margin: 20px 0 8px; }
+.sheet .card { box-shadow: none; background: var(--chip); }
+.sheet .overview { margin-top: 14px; font-size: 15.5px; }
+.dhero { aspect-ratio: 16/8; border-radius: 18px; background: var(--chip) center/cover no-repeat; margin-bottom: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 9px; background: var(--chip); }
+.g { color: var(--good); } .m { color: var(--mid); } .b { color: var(--bad); }
+.rows { list-style: none; padding: 0; display: grid; gap: 6px; }
+.rows li { display: flex; align-items: center; gap: 8px; background: var(--chip); border-radius: 14px; padding: 8px 8px 8px 14px; min-height: 56px; }
+.rows li > div { flex: 1; min-width: 0; } .rows b { font-weight: 800; } .rows .num { width: 24px; color: var(--muted); flex: none; }
+.rows .round { background: var(--card); }
+.rows li.moved { animation: flash .5s; } @keyframes flash { from { background: var(--ring); } }
+.toast { position: fixed; z-index: 99; left: 50%; bottom: calc(var(--tabbar) + 24px); transform: translateX(-50%); width: max-content; max-width: min(300px, calc(100vw - 32px)); background: var(--text); color: var(--bg); border-radius: 16px; padding: 12px 18px; font-weight: 700; font-size: 14.5px; text-align: center; }
+.fine { color: var(--muted); font-size: 12.5px; padding: 22px 4px 0; max-width: 640px; }
 
-  footer { max-width: 1400px; margin: 0 auto; padding: 20px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
-
-  @media (max-width: 640px) {
-    .bar { padding: 12px 16px 8px; }
-    nav.days, nav.cats, main { padding-left: 16px; padding-right: 16px; }
-    .controls { margin-left: 0; }
-    .grid { grid-template-columns: 1fr; }
-    .poster { flex-basis: 112px; }
-    .detail-body { padding: 0 16px 20px; margin-top: -20px; }
-    .airings li .when { min-width: 0; }
-  }
+/* Startbild der installierten App */
+.splash { position: fixed; inset: 0; z-index: 100; background: #121315; color: #F2F3F5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font: 600 38px var(--font-head); pointer-events: none; animation: bye .3s .7s ease-out forwards; }
+.splash small { font: 700 16px var(--font-body); color: #9AA0A8; }
+@keyframes bye { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .sheet[open], .splash, .rows li.moved { animation: none !important; } .bar i, .check, .switch::after { transition: none; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="bar">
-    <div class="brand">
-      <div>
-        <h1>TV Replay</h1>
-        <div class="sub" id="range">–</div>
-      </div>
-      <a class="helpbtn" href="hilfe.html" title="Hilfe / Bedienung" aria-label="Hilfe">?</a>
-    </div>
-    <div class="controls">
-      <div id="platformChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-      <div class="seg" id="typeSeg">
-        <button data-v="all" class="active">Alle</button>
-        <button data-v="movie">Filme</button>
-        <button data-v="tv">Serien</button>
-      </div>
-      <input class="search" id="search" type="search" placeholder="Titel, Sender…">
-      <button class="icon-btn" id="orderBtn" title="Reihenfolge der Kategorien festlegen">⇅ Kategorien</button>
-      <button class="icon-btn" id="reloadBtn" title="Neu laden">↻ Aktualisieren</button>
-      <button class="icon-btn" id="settingsBtn" title="Einstellungen">⚙︎</button>
-    </div>
-  </div>
-  <nav class="days" id="dayNav"></nav>
-  <nav class="cats" id="catNav"></nav>
-</header>
-
-<main id="content"></main>
-
-<footer>
-  Programmdaten &amp; Bilder: öffentlicher TV-Programmführer von Swisscom (blue TV). Senderauswahl gemäss den Senderlisten
-  von Zattoo (Schweiz) und FL1 TV. Replay ist bei beiden Anbietern in der Regel 7 Tage verfügbar (Zattoo: Abo „Premium“/„Ultimate“).
-  Diese App ist inoffiziell und steht in keiner Verbindung zu Zattoo, FL1 oder Swisscom.
-</footer>
-
-<dialog id="settingsDlg">
-  <form class="form" method="dialog" id="settingsForm">
-    <h2>Einstellungen</h2>
-    <fieldset id="langSet">
-      <legend>Sender in diesen Sprachen laden</legend>
-    </fieldset>
-    <span class="hint">Je mehr Sprachen, desto mehr Daten müssen geladen werden. Deutsch allein sind ca. 80 Sender.</span>
-    <fieldset>
-      <legend>Anzeige</legend>
-      <label><input type="checkbox" name="hideShop"> Teleshopping &amp; Erotik ausblenden</label>
-      <label><input type="checkbox" name="prefetch"> Vergangene Tage im Hintergrund vorladen (ca. 3–4 MB pro Tag, danach sofort verfügbar)</label>
-    </fieldset>
-    <div class="actions">
-      <button type="button" class="icon-btn" id="settingsCancel">Abbrechen</button>
-      <button type="submit" class="primary">Speichern &amp; laden</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="detailDlg"></dialog>
-<dialog id="orderDlg"></dialog>
+<main id="app"></main>
+<button type="button" class="fab" id="fab" data-action="sheet" data-value="add" aria-label="Sendung merken" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav class="tabbar" id="tabbar" aria-label="Bereiche" hidden><div></div></nav>
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
 
 <script>
 "use strict";
@@ -365,7 +368,7 @@ const CHANNELS = [
 const LANGS = { de: "Deutsch", en: "Englisch", fr: "Französisch", it: "Italienisch" };
 
 // Standard-Reihenfolge der Kategorien: Thriller, Krimi, Sci-Fi zuerst, Nachrichten und Sport direkt
-// nach Komödie, danach die übrigen Sendungen – in der App über „⇅ Kategorien“ änderbar
+// nach Komödie, danach die übrigen Sendungen – in der App unter „Mehr → Kategorien ordnen“ änderbar
 const DEFAULT_ORDER = [
   "Thriller", "Krimi", "Science-Fiction",
   "Action", "Drama", "Komödie", "Nachrichten", "Sport",
@@ -428,6 +431,8 @@ const DAY_START_HOUR = 5;          // Fernsehtag: 05:00 bis 05:00
 const BATCH = 12;                  // Sender pro Anfrage
 const LS_SETTINGS = "tvr:settings";
 const LS_ORDER = "tvr:catorder";
+const LS_UI = "tvr:ui";            // Anbieter, Lieblingssender, Darstellung, Sortierung
+const LS_WATCH = "tvr:watch";      // Merkliste und Gesehenes
 const CACHE_VERSION = "v4";        // bei Änderungen an der Einteilung erhöhen → Zwischenspeicher wird neu aufgebaut
 
 /* ---------- Zustand ---------- */
@@ -438,6 +443,12 @@ const store = {
   keys() { try { return Object.keys(localStorage); } catch { return []; } },
 };
 let settings = Object.assign({ langs: ["de"], hideShop: true, prefetch: true }, store.get(LS_SETTINGS) || {});
+// Wer die App schon vor dem neuen Design eingerichtet hat, startet ohne Einstieg
+const ui = Object.assign({ onboarded: !!(store.get(LS_SETTINGS) || store.get(LS_ORDER)), theme: "dark", sort: "new",
+  providers: PLATFORMS.map(p => p.key), favs: [399, 656, 25, 6] }, store.get(LS_UI) || {});
+ui.providers = PLATFORMS.map(p => p.key).filter(k => ui.providers.includes(k));
+if (!ui.providers.length) ui.providers = PLATFORMS.map(p => p.key);
+const saveUi = () => store.set(LS_UI, ui);
 const dayData = new Map();         // "YYYY-MM-DD" → { sig, t, list: Ausstrahlungen }
 let airings = [];
 /* ---------- Reihenfolge der Kategorien (vom Benutzer änderbar, auf dem Gerät gespeichert) ---------- */
@@ -550,7 +561,7 @@ async function cachedDay(day) {
   const mem = dayData.get(day.key);
   if (isFresh(day, mem)) return mem;
   const stored = await idb.get(cacheKeyFor(day));
-  if (isFresh(day, stored)) { dayData.set(day.key, stored); return stored; }
+  if (isFresh(day, stored)) { dayData.set(day.key, stored); syncWatch(stored.list); return stored; }
   return null;
 }
 
@@ -569,6 +580,7 @@ function loadDay(day, onTick, parallel = 6) {
     }, onTick);
     const entry = { sig: channelSig(), t: Date.now(), list: results.flat() };
     dayData.set(day.key, entry);
+    syncWatch(entry.list);
     idb.set(cacheKeyFor(day), entry);
     markReadyDays();
     return entry.list;
@@ -596,7 +608,10 @@ async function prefetchPast() {
       await new Promise(r => setTimeout(r, 300));
       try { await loadDay(d, null, 3); } catch { break; }
     }
-  } finally { prefetching = false; markReadyDays(); }
+  } finally {
+    prefetching = false; markReadyDays();
+    if (tab === "jetzt" && ui.onboarded && !sheet) render();   // „Replay läuft bald ab“ braucht die ältesten Tage
+  }
 }
 function markReadyDays() {
   document.querySelectorAll("#dayNav [data-day]").forEach(c => {
@@ -694,59 +709,137 @@ function pickImage(nodes) {
 }
 const imgUrl = (p, big) => p ? `${IMG}${p}_${big ? "w1920" : "w300"}.webp` : null;
 
+// Programm-Ansicht: gewählten Tag oder ganze Woche laden und zeichnen
 async function load(force = false) {
   const token = ++loadToken;
   const days = view.day === "week" ? Array.from({ length: REPLAY_DAYS + 1 }, (_, i) => tvDay(i)) : [tvDay(view.day)];
   if (force) for (const d of days) { dayData.delete(d.key); await idb.del(cacheKeyFor(d)); }
   const ready = await Promise.all(days.map(cachedDay));
-  if (token !== loadToken) return;
-  if (ready.some(r => !r)) renderStatus(view.day === "week" ? "Lade das Programm der letzten 7 Tage …"
-    : `Lade das Programm von ${view.day === 0 ? "heute" : fmtDay(days[0].start, true)} …`, 0);
+  const current = () => token === loadToken && tab === "programm";
+  if (!current()) return;
+  if (ready.some(r => !r)) {
+    renderProgramHead();
+    $("#catNav").innerHTML = "";
+    $("#content").innerHTML = loadingHtml(view.day === "week" ? "Lade das Programm der letzten 7 Tage …"
+      : `Lade das Programm von ${view.day === 0 ? "heute" : fmtDay(days[0].start, true)} …`);
+  }
   try {
     const total = ready.filter(r => !r).length * Math.ceil(activeChannels().length / BATCH);
     let done = 0;
-    const lists = await pool(days, 2, d => loadDay(d, () => updateProgress(++done / total)));
-    if (token !== loadToken) return;
+    const lists = await pool(days, 2, d => loadDay(d, () => { if (current()) updateProgress(++done / total); }));
+    if (!current()) return;
     airings = lists.flat();
-    render();
+    renderProgram();
     setTimeout(prefetchPast, 1500);
   } catch (e) {
-    if (token === loadToken) renderError(e.message || String(e));
+    if (current()) $("#content").innerHTML = errorHtml("Der Programmführer ist gerade nicht erreichbar. Prüfe deine Internetverbindung.", "reload");
   }
 }
 
-/* ---------- Status einer Ausstrahlung ---------- */
-function airState(a, now = Date.now()) {
-  if (a.start <= now && a.end > now) return { cls: "live", txt: "● Läuft jetzt" };
-  if (a.end <= now) return a.end > now - REPLAY_DAYS * 864e5
-    ? { cls: "replay", txt: "↺ Replay" } : { cls: "gone", txt: "Replay abgelaufen" };
-  return { cls: "soon", txt: "Demnächst" };
+/* ---------- Merkliste und Gesehenes ---------- */
+// watch: Schlüssel → { a: Sendung, airs: Ausstrahlungen, saved, seen: Zeitpunkt oder 0, photo? }
+let watch = store.get(LS_WATCH) || {};
+// Erkennt dieselbe Folge bzw. denselben Film in jeder Wiederholung. Nachrichten und Shows ohne
+// Folgennummer zählen je Ausstrahlung einzeln.
+function itemKey(a) {
+  if (a.own) return a.group;
+  if (a.type === "movie") return a.group;
+  if (a.episode) return `${a.group}|S${a.season || 0}E${a.episode}`;
+  if (a.type !== "show" && a.sub) return `${a.group}|${a.sub}`;
+  if (a.type !== "show" && a.group[0] === "p") return a.group;
+  return `${a.group}|${a.id}`;
 }
-function whenText(a) {
-  const d = tvDayOffsetOf(a.start);
-  const day = d === 0 ? "Heute" : d === 1 ? "Gestern" : fmtDay(a.start);
-  return `${day} ${fmtTime(a.start)}`;
+const saveWatch = () => { if (store.set(LS_WATCH, watch)) return true; toast("Der Speicher auf diesem Gerät ist voll."); return false; };
+const airOf = a => ({ id: a.id, ch: a.ch, start: a.start, end: a.end });
+
+function markItem(a, field, on) {
+  const k = itemKey(a), before = watch[k];
+  if (!before && !on) return true;
+  const w = before ? { ...before } : { a: { ...a, summary: a.summary.slice(0, 400) }, airs: [airOf(a)], saved: 0, seen: 0 };
+  w[field] = on ? Date.now() : 0;
+  if (w.saved || w.seen) watch[k] = w; else delete watch[k];
+  if (!saveWatch()) { if (before) watch[k] = before; else delete watch[k]; return false; }
+  for (const d of dayData.values()) syncWatch(d.list);
+  return true;
+}
+// Wiederholungen und verschobene Sendezeiten aus frisch geladenen Tagen übernehmen
+function syncWatch(list) {
+  if (!Object.keys(watch).length) return;
+  let changed = false;
+  for (const a of list) {
+    const w = watch[itemKey(a)]; if (!w) continue;
+    const x = w.airs.find(v => v.id === a.id);
+    if (!x) { w.airs.push(airOf(a)); changed = true; }
+    else if (x.start !== a.start || x.end !== a.end) { Object.assign(x, airOf(a)); changed = true; }
+  }
+  if (changed) store.set(LS_WATCH, watch);
+}
+function pruneWatch() {
+  const now = Date.now(); let changed = false;
+  for (const [k, w] of Object.entries(watch))
+    if (w.seen && now - w.seen > (w.saved ? 60 : 10) * 864e5) { delete watch[k]; changed = true; }
+  if (changed) store.set(LS_WATCH, watch);
+}
+function watchGroup(w) {
+  const all = w.airs.map(x => ({ ...w.a, ...x })).sort((x, y) => x.start - y.start);
+  const ok = all.filter(a => !channelById.has(a.ch) || receivable(a.ch)), airs = ok.length ? ok : all;
+  const now = Date.now();
+  const rep = airs.find(a => a.start <= now && a.end > now)
+    || airs.filter(a => a.end <= now && replayLeft(a) > 0).pop()
+    || airs.find(a => a.start > now) || airs[airs.length - 1];
+  return { key: "w" + itemKey(w.a), airings: airs, rep, plats: platsOf(airs), rating: w.a.rating, released: w.a.released,
+    summary: w.a.summary, img: w.a.img, photo: w.photo };
+}
+
+/* ---------- Status einer Ausstrahlung ---------- */
+const replayLeft = (a, now = Date.now()) => a.own && !a.start ? 0 : a.end + REPLAY_DAYS * 864e5 - now;
+function airState(a, now = Date.now()) {
+  if (a.own && !a.start) return "own";
+  if (a.start <= now && a.end > now) return "live";
+  if (a.end <= now) return replayLeft(a, now) > 0 ? "replay" : "gone";
+  return "soon";
+}
+function leftText(a) {
+  const h = Math.floor(replayLeft(a) / 36e5), d = Math.floor(h / 24);
+  return h < 1 ? "Replay weniger als 1 Std." : h < 24 ? `Replay noch ${h} Std.` : `Replay noch ${d} ${d === 1 ? "Tag" : "Tage"}`;
+}
+function stateText(a) {
+  return { live: `läuft bis ${fmtTime(a.end)}`, replay: leftText(a), soon: `kommt ${whenText(a)}`, gone: "Replay abgelaufen", own: "Selbst eingetragen" }[airState(a)];
 }
 function tvDayOffsetOf(t) {
   for (let i = 0; i <= REPLAY_DAYS; i++) { const d = tvDay(i); if (t >= d.start && t < d.end) return i; }
   return -1;
 }
+function whenText(a) {
+  const d = tvDayOffsetOf(a.start);
+  return `${d === 0 ? "heute" : d === 1 ? "gestern" : fmtDay(a.start)} ${fmtTime(a.start)}`;
+}
+const upper = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-/* ---------- Rendering ---------- */
+/* ---------- Auswahl und Sortierung ---------- */
+const receivable = id => { const c = channelById.get(id); return !!c && c.on.some(p => ui.providers.includes(p)); };
+const platsOf = arr => PLATFORMS.map(p => p.key).filter(k => ui.providers.includes(k) && arr.some(a => channelById.get(a.ch)?.on.includes(k)));
+const chName = a => channelById.get(a.ch)?.name || a.chName || "";
+const isFav = a => ui.favs.includes(a.ch);
+
+// Sender, Sprache und Teleshopping: gilt überall. Filter der Programm-Ansicht kommen in filteredAirings dazu.
+function wanted(a) {
+  const ch = channelById.get(a.ch);
+  return !!ch && settings.langs.includes(ch.lang) && receivable(a.ch) && !(settings.hideShop && a.category === "Teleshopping & Erotik");
+}
 function filteredAirings() {
   const q = view.q.trim().toLowerCase();
   return airings.filter(a => {
+    if (!wanted(a)) return false;
     const ch = channelById.get(a.ch);
-    if (!ch || !settings.langs.includes(ch.lang)) return false;
     if (view.platform !== "all" && !ch.on.includes(view.platform)) return false;
     if (view.type !== "all" && a.type !== view.type) return false;
-    if (settings.hideShop && a.category === "Teleshopping & Erotik") return false;
     if (q && !(a.title + " " + a.sub + " " + ch.name + " " + a.genres.join(" ") + " " + a.actors.join(" ")).toLowerCase().includes(q)) return false;
     return true;
   });
 }
 
-function buildGroups(list) {
+function buildGroups(list, today = view.day === 0) {
   const map = new Map();
   for (const a of list) {
     if (!map.has(a.group)) map.set(a.group, []);
@@ -757,25 +850,242 @@ function buildGroups(list) {
     arr.sort((x, y) => x.start - y.start);
     // Repräsentant: läuft gerade > nächste kommende > zuletzt gelaufene
     const rep = arr.find(a => a.start <= now && a.end > now)
-      || (view.day === 0 ? arr.find(a => a.start > now) : null)
+      || (today ? arr.find(a => a.start > now) : null)
       || arr[arr.length - 1];
-    const plats = PLATFORMS.map(p => p.key).filter(k => arr.some(a => channelById.get(a.ch).on.includes(k)));
-    const rating = Math.max(0, ...arr.map(a => a.rating || 0)) || null;
-    const withSummary = arr.find(a => a.summary) || rep;
-    const released = arr.reduce((m, a) => (a.released || "") > m ? a.released : m, "");   // neueste Folge
-    return { key, airings: arr, rep, plats, rating, released, summary: withSummary.summary, img: rep.img || arr.find(a => a.img)?.img };
+    return groupOf(key, arr, rep);
   });
 }
-
-// Neueste zuerst: Film nach Erscheinungsjahr, Serie nach Datum der neuesten Folge; ohne Datum zuunterst.
-// Bei gleichem Datum entscheidet die Sendezeit (wie bisher).
-function sorter(a, b) {
-  return (b.released || "").localeCompare(a.released || "")
-    || (view.day === "week" ? b.rep.start - a.rep.start : a.rep.start - b.rep.start);
+function groupOf(key, arr, rep) {
+  const rating = Math.max(0, ...arr.map(a => a.rating || 0)) || null;
+  const released = arr.reduce((m, a) => (a.released || "") > m ? a.released : m, "");   // neueste Folge
+  return { key, airings: arr, rep, plats: platsOf(arr), rating, released, summary: rep.summary || arr.find(a => a.summary)?.summary || "", img: rep.img || arr.find(a => a.img)?.img };
 }
 
+// „Neueste zuerst“: Film nach Erscheinungsjahr, Serie nach Datum der neuesten Folge; ohne Datum zuunterst.
+// Bei gleichem Datum entscheidet die Sendezeit. „Nach Uhrzeit“: Sendezeit, Ganze Woche mit dem neuesten Tag zuerst.
+const byTime = (a, b) => view.day === "week" ? b.rep.start - a.rep.start : a.rep.start - b.rep.start;
+const sorter = (a, b) => ui.sort === "time" ? byTime(a, b) || isFav(b.rep) - isFav(a.rep)
+  : (b.released || "").localeCompare(a.released || "") || byTime(a, b);
+function timeSlot(t) {
+  const d = new Date(t), h = d.getHours() + d.getMinutes() / 60;
+  return h < 5 ? "Nacht" : h < 12 ? "Vormittag" : h < 18 ? "Nachmittag" : h < 20 ? "Vorabend" : h < 23 ? "Hauptabend" : "Nacht";
+}
+
+/* ---------- Bausteine ---------- */
+const CAT_EMOJI = { "Thriller": "🔪", "Krimi": "🔍", "Science-Fiction": "🚀", "Action": "💥", "Drama": "🎭", "Komödie": "😂", "Nachrichten": "🗞️", "Sport": "⚽",
+  "Horror": "👻", "Mystery": "🔮", "Fantasy": "🐉", "Abenteuer": "🧭", "Romantik": "💘", "Animation": "🎨", "Familie & Kinder": "🧸", "Historie & Krieg": "🏰", "Western": "🤠",
+  "Dokumentation": "🌍", "Talk": "💬", "Show & Unterhaltung": "🎤", "Magazin & Ratgeber": "💡", "Reality": "📹", "Musik": "🎵", "Kultur": "🏛️", "Religion": "🕊️",
+  "Teleshopping & Erotik": "🛍️", "Sonstige": "📺" };
+const PAL = [["#FF6B6B", "#6B2FB3"], ["#2BC0E4", "#1B3A8C"], ["#F7B733", "#C33764"], ["#43E97B", "#0B6E6E"], ["#FA8BFF", "#2B86C5"], ["#FF9A44", "#8B1E3F"], ["#8E2DE2", "#2A0845"], ["#00C9A7", "#123456"]];
+const ICONS = {
+  tv: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 3l3 3 3-3"/>',
+  today: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/>',
+  heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  dots: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  next: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  up: '<path d="M5 15l7-7 7 7"/>', down: '<path d="M5 9l7 7 7-7"/>', reload: '<path d="M20 11a8 8 0 1 0-2 6.3"/><path d="M20 4v7h-7"/>',
+  filter: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+};
+const MARK = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#2E8B57" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-0.00" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#D97724" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-20.94" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#00809D" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-41.89" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#D62839" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-62.83" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#9B3FD1" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-83.78" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#3F5BD9" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-104.72" transform="rotate(-90 24 24)"/><path d="M16 24.5l5.5 5.5L32.5 18.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const icon = (n, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[n]}</svg>`;
+const btn = (label, act, val = "", cls = "secondary", attrs = "") => `<button type="button" class="${cls}" data-action="${act}" data-value="${esc(val)}" ${attrs}>${label}</button>`;
+const chip = (on, act, val, label) => btn(label, act, val, "chip" + (on ? " on" : ""), `aria-pressed="${!!on}"`);
+const seg = (act, opts, cur) => `<div class="seg">${opts.map(([k, l]) => btn(l, act, k, cur === k ? "on" : "", `aria-pressed="${cur === k}"`)).join("")}</div>`;
+const head = (h, p, extra = "") => `<header class="page-head"><div><h1>${h}</h1><p id="range">${p}</p></div>${extra}</header>`;
+const sec = (t, right = "") => `<h2 class="sec"><span>${t}</span>${right}</h2>`;
+const pill = t => `<span class="pill">${t}</span>`;
+const row = (e, tone, t, l, act, val = "") => `<div class="card">${btn(`<span class="tile" style="background:var(--t-${tone})" aria-hidden="true">${e}</span><span class="mid"><span class="title">${t}</span><span class="line">${l}</span></span>${icon("next", "chev")}`, act, val, "card-main")}</div>`;
+const toggleRow = (e, tone, t, l, key) => `<div class="card">${btn(`<span class="tile" style="background:var(--t-${tone})" aria-hidden="true">${e}</span><span class="mid"><span class="title">${t}</span><span class="line">${l}</span></span><span class="switch"></span>`, "toggle", key, "card-main", `role="switch" aria-checked="${!!settings[key]}"`)}</div>`;
+const listNames = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " und " + a[a.length - 1];
+const providerNames = () => listNames(ui.providers.map(k => platform(k).label));
+function confetti() {
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, cols = ["#FFD66B", "#FF8FB1", "#6CC28B", "#5BB8E0", "#B79CFF", "#FF8A7A"];
+  return `<svg viewBox="0 0 358 220" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 38 }, (_, i) => {
+    const x = Math.round(r() * 358), y = Math.round(r() * 220), c = cols[Math.floor(r() * 6)];
+    return i % 3 ? `<rect x="${x}" y="${y}" width="8" height="3.5" rx="1.5" fill="${c}" transform="rotate(${Math.round(r() * 180)} ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`;
+  }).join("")}</svg>`;
+}
+let toastTimer = 0;
+function toast(t) {
+  const el = $("#toast"); el.className = "toast"; el.textContent = t;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.className = ""; el.textContent = ""; }, 2600);
+}
+
+function typeLabel(a) {
+  if (a.own) return "";
+  if (a.type === "movie") return a.year ? `Film ${a.year}` : "Film";
+  if (a.type === "doc") return "Doku";
+  if (a.type === "show") return a.category === "Sonstige" ? "Sendung" : a.category;
+  if (a.episode === 1) return `Neue Staffel ${a.season || ""}`.trim();
+  return a.season && a.episode ? `S${a.season} E${a.episode}` : a.episode ? `Folge ${a.episode}` : "Serie";
+}
+function scoreClass(v) { return v >= 7 ? "g" : v >= 5.5 ? "m" : "b"; }
+
+// Jede gezeichnete Karte ist hier hinterlegt, damit Antippen und Abhaken die Sendung wiederfinden
+const cards = new Map();
+const cardId = (g, due) => `${g.key}@${g.rep.id}${due ? "!" : ""}`;
+function cardHtml(g, due = false) {
+  const a = g.rep, id = cardId(g, due), w = watch[itemKey(a)], st = airState(a), seen = !!w?.seen;
+  cards.set(id, { g, due });
+  const isDue = !seen && (due || (w?.saved && (st === "live" || st === "replay")));
+  const showLeft = due || g.key[0] === "w" || (st === "replay" && replayLeft(a) < 2 * 864e5);
+  const more = g.airings.length - 1;
+  const only = ui.providers.length > 1 && g.plats.length === 1 ? `nur ${platform(g.plats[0]).label}` : "";
+  const line = [
+    chName(a),
+    seen ? "gesehen" : st === "live" || st === "gone" || st === "own" || showLeft ? stateText(a) : "",
+    !seen && st !== "live" && !showLeft && view.day === "week" && tab === "programm" ? upper(whenText(a)) : "",
+    st === "live" || showLeft ? "" : typeLabel(a),
+    g.rating && !showLeft ? `★ ${g.rating.toFixed(1)}` : "",
+    only,
+    more > 0 && !showLeft ? `+${more} weitere` : "",
+    w?.saved && !seen && st === "soon" && !showLeft ? "gemerkt" : "",
+  ].filter(Boolean).join(" · ");
+  const pal = PAL[[...a.title].reduce((s, c) => s + c.charCodeAt(0), 0) % PAL.length];
+  const img = g.photo || imgUrl(g.img);
+  return `<article class="card ${seen ? "is-done" : isDue ? "is-due" : st === "gone" ? "is-gone" : ""}" data-card="${esc(id)}">
+    ${btn(`<span class="tile" style="background:radial-gradient(circle at 70% 25%,${pal[0]},${pal[1]} 75%)">${CAT_EMOJI[a.category] || "📺"}${img ? `<img loading="lazy" src="${esc(img)}" alt="" onerror="this.remove()">` : ""}${a.start ? `<span class="time">${fmtTime(a.start)}</span>` : ""}</span><span class="mid"><span class="title">${esc(a.title)}</span><span class="line">${esc(line)}</span></span>`, "open", id, "card-main")}
+    ${btn(icon("check"), "seen", id, "check", `aria-pressed="${seen}" aria-label="${esc(a.title)} als gesehen markieren"`)}
+  </article>`;
+}
+const cardList = (gs, due) => `<div class="grid">${gs.map(g => cardHtml(g, due)).join("")}</div>`;
+
+/* ---------- Ansichten ---------- */
+const TABS = [["jetzt", "tv", "Jetzt"], ["programm", "today", "Programm"], ["merkliste", "heart", "Merkliste"], ["mehr", "dots", "Mehr"]];
+let tab = "jetzt", programScroll = 0;
+
 function render() {
-  renderHeader();
+  const active = document.activeElement?.closest?.("#app [data-action]");
+  const key = active && [active.dataset.action, active.dataset.value];
+  const nav = ui.onboarded;
+  $("#tabbar").hidden = !nav; $("#fab").hidden = !nav || tab === "mehr";
+  $("#tabbar div").innerHTML = TABS.map(([k, i, l]) => `<button type="button" data-action="tab" data-value="${k}" ${tab === k ? 'aria-current="page"' : ""}><span class="ic">${icon(i)}</span>${l}</button>`).join("");
+  if (!ui.onboarded) $("#app").innerHTML = welcomeHtml();
+  else if (tab === "programm") { if (!$("#content")) $("#app").innerHTML = programShell(); renderProgram(); }
+  else { cards.clear(); $("#app").innerHTML = `<div class="page">${{ jetzt: nowHtml, merkliste: watchHtml, mehr: moreHtml }[tab]()}</div>`; }
+  if (key) refocus(key);
+}
+function refocus([act, val]) {
+  [...document.querySelectorAll("#app [data-action]")].find(e => e.dataset.action === act && e.dataset.value === val)?.focus({ preventScroll: true });
+}
+function go(t) {
+  if (tab === "programm") programScroll = window.scrollY;
+  const same = tab === t; tab = t;
+  if (t === "programm" && !same) {
+    $("#app").innerHTML = programShell(); updateTabbar();
+    load().then(() => { if (tab === "programm") window.scrollTo(0, programScroll); });
+    return;
+  }
+  if (same) programScroll = 0;
+  render(); window.scrollTo(0, 0);
+  if (t === "jetzt") ensureToday();
+}
+const updateTabbar = () => document.querySelectorAll("#tabbar button").forEach(b => { if (b.dataset.value === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); $("#fab").hidden = tab === "mehr"; });
+
+/* Einstieg: Anbieter und Lieblingssender */
+let allSenders = false;
+const TOP_SENDERS = [399, 401, 656, 25, 303, 6, 27, 360, 375, 322, 651, 356];
+const providerTiles = () => `<div class="prov">${PLATFORMS.map(p => btn(`<span class="lg" style="background:${p.color}" aria-hidden="true">${esc(p.label.length > 3 ? p.label[0] : p.label)}</span><span><b>${esc(p.label)}</b><small>Replay ${REPLAY_DAYS} Tage</small></span>`, "provider", p.key, "pv" + (ui.providers.includes(p.key) ? " on" : ""), `aria-pressed="${ui.providers.includes(p.key)}"`)).join("")}</div>`;
+function senderChips(all) {
+  const list = CHANNELS.filter(c => receivable(c.id) && (settings.langs.includes(c.lang) || ui.favs.includes(c.id)));
+  const short = list.filter(c => TOP_SENDERS.includes(c.id) || ui.favs.includes(c.id)), shown = all ? list : short;
+  return `<div class="chips">${shown.map(c => chip(ui.favs.includes(c.id), "fav", c.id, esc(c.name) + (ui.favs.includes(c.id) ? " ✓" : ""))).join("")}${shown.length < list.length ? btn(`+ ${list.length - shown.length}`, "allSenders", "", "chip", 'aria-label="Alle Sender zeigen"') : ""}</div>`;
+}
+function welcomeHtml() {
+  return `<div class="welcome"><div class="copy"><div class="mark">${MARK}SIMPX</div><h1>Wo schaust du fern? 📺</h1>
+    <p>Wähle deinen Anbieter. Du siehst nur Sender, die du auch nachschauen kannst.</p>${providerTiles()}
+    <p style="margin-top:22px">Deine Lieblingssender kommen zuerst:</p>${senderChips(allSenders)}</div>
+    <div class="foot">${btn("Programm zeigen", "start", "", "primary")}<a class="link" href="hilfe.html">So funktioniert’s</a></div></div>`;
+}
+
+/* Jetzt */
+let todayError = "";
+const score = a => (isFav(a) ? 100 : 0) + (a.type === "movie" || a.type === "tv" ? 50 : 0) + (isPrio(a.category) ? 25 : 0) + (a.rating || 0) * 3 + (a.img ? 0 : -40);
+const listOf = offset => (dayData.get(tvDay(offset).key)?.list || []).filter(wanted);
+function pickAirings(list, n, order = (x, y) => score(y) - score(x)) {
+  const seen = new Set(), out = [];
+  for (const a of [...list].sort(order)) { if (!seen.has(a.group)) { seen.add(a.group); out.push(groupOf(a.group, [a], a)); } if (out.length === n) break; }
+  return out;
+}
+const justSeen = w => w.seen && Date.now() - w.seen < 10 * 60e3;   // eben abgehakt: bleibt noch kurz stehen
+const isSeen = a => { const w = watch[itemKey(a)]; return !!w?.seen && !justSeen(w); };
+
+function expiring() {
+  const soon = a => replayLeft(a) > 0 && replayLeft(a) < 2 * 864e5 && airState(a) === "replay";
+  const own = Object.values(watch).filter(w => w.saved && (!w.seen || justSeen(w))).map(watchGroup).filter(g => soon(g.rep))
+    .sort((a, b) => a.rep.end - b.rep.end);
+  if (own.length) return own;
+  const tips = [...listOf(REPLAY_DAYS), ...listOf(REPLAY_DAYS - 1)].filter(a => soon(a) && ["Vorabend", "Hauptabend"].includes(timeSlot(a.start)) && (a.type === "movie" || a.type === "tv") && !isSeen(a));
+  return pickAirings(tips, 4).sort((a, b) => a.rep.end - b.rep.end);
+}
+
+function nowHtml() {
+  const now = Date.now(), h = new Date().getHours(), list = listOf(0).filter(a => !isSeen(a));
+  const title = h >= 17 || h < 5 ? "Heute Abend im TV 📺" : "Jetzt im TV 📺";
+  let out = head(title, `${fmtDay(now, true)} · ${esc(providerNames())}`);
+  if (!dayData.get(tvDay(0).key)) {
+    out += todayError ? errorHtml(todayError, "retryToday") : loadingHtml("Lade das Programm von heute …");
+    const ex = expiring(); return out + (ex.length ? sec("Replay läuft bald ab", pill(ex.length)) + cardList(ex, true) : "");
+  }
+  const live = list.filter(a => a.start <= now && a.end > now);
+  // Kopfkarte: möglichst nichts, was in den nächsten zehn Minuten endet
+  const top = pickAirings(live.filter(a => a.end - now > 10 * 60e3), 1)[0] || pickAirings(live, 1)[0];
+  if (top) out += heroHtml(top);
+  const ex = expiring();
+  if (ex.length) out += sec("Replay läuft bald ab", pill(ex.length)) + cardList(ex, true);
+  const others = pickAirings(live.filter(a => a.group !== top?.rep.group), 4);
+  if (others.length) out += sec("Läuft gerade", btn(`Alle ${live.length}`, "sheet", "live", "pill")) + cardList(others);
+  const evening = new Date(tvDay(0).start).setHours(18);
+  const later = pickAirings(list.filter(a => a.start > Math.max(now, evening)), 6).sort((a, b) => a.rep.start - b.rep.start);
+  if (later.length) out += sec("Kommt heute noch") + cardList(later);
+  if (!top && !later.length) out += `<div class="status"><div class="em">🌙</div><h2>Gerade läuft nichts</h2><p>Im Programm findest du die letzten 7 Tage.</p>${btn("Programm öffnen", "tab", "programm", "secondary")}</div>`;
+  return out;
+}
+function heroHtml(g) {
+  const a = g.rep, id = cardId(g), img = imgUrl(g.img, true);
+  cards.set(id, { g });
+  const k = [a.category, a.type === "tv" && a.episode ? `S${a.season || 1} E${a.episode}` : a.year, `bis ${fmtTime(a.end)}`].filter(Boolean).join(" · ");
+  return btn(`${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : `<span class="pe" aria-hidden="true">${CAT_EMOJI[a.category] || "📺"}</span>`}
+    <span class="badge">● Läuft jetzt · ${esc(chName(a))}</span><span class="meta"><span class="k">${esc(k)}</span><span class="t">${esc(a.title)}</span>${a.sub ? `<span class="s">${esc(a.sub)}</span>` : ""}
+    <span class="live"><i style="width:${Math.round((Date.now() - a.start) / (a.end - a.start) * 100)}%"></i></span></span>`, "open", id, "feat");
+}
+const loadingHtml = (msg, p = 0) => `<div class="status"><div class="em">📡</div><div>${esc(msg)}</div><div class="bar"><i id="progBar" style="width:${p}%"></i></div></div>`;
+const errorHtml = (msg, act) => `<div class="status"><div class="em">🔌</div><h2>Das hat nicht geklappt</h2><p>${esc(msg)}</p>${btn("Erneut versuchen", act, "", "primary")}</div>`;
+function updateProgress(f) { const b = $("#progBar"); if (b) b.style.width = Math.round(f * 100) + "%"; }
+
+async function ensureToday(force) {
+  const day = tvDay(0);
+  todayError = "";
+  if (force) { dayData.delete(day.key); await idb.del(cacheKeyFor(day)); if (tab === "jetzt") render(); }
+  try {
+    await loadDay(day, (d, n) => { if (tab === "jetzt") updateProgress(d / n); });
+    setTimeout(prefetchPast, 1500);
+  } catch (e) { todayError = "Der Programmführer ist gerade nicht erreichbar. Prüfe deine Internetverbindung."; }
+  if (tab === "jetzt" && ui.onboarded) render();
+}
+
+/* Programm */
+function programShell() {
+  return `<div class="page">${head("Programm 🗓️", `Replay ${REPLAY_DAYS} Tage zurück`, btn(icon("reload"), "reload", "", "round", 'aria-label="Neu laden"'))}
+    <div class="tools"><input id="search" type="search" placeholder="Titel, Sender, Person" aria-label="Suche" autocomplete="off" value="${esc(view.q)}">${btn(icon("filter"), "sheet", "filter", "round", 'id="filterBtn" aria-label="Filter und Reihenfolge"')}</div>
+    <div id="typeSeg"></div>
+    <div class="sticky"><nav class="chips scroll" id="dayNav" aria-label="Tage"></nav><nav class="chips scroll" id="catNav" aria-label="Kategorien"></nav></div>
+    <div id="content"></div></div>`;
+}
+function renderProgramHead() {
+  $("#typeSeg").innerHTML = seg("type", [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]], view.type);
+  $("#filterBtn").classList.toggle("dot", view.platform !== "all");
+  $("#dayNav").innerHTML = Array.from({ length: REPLAY_DAYS + 1 }, (_, i) => REPLAY_DAYS - i).map(i =>
+    btn(esc(dayLabel(i)), "day", i, "chip" + (view.day === i ? " on" : ""), `data-day="${i}" aria-pressed="${view.day === i}"`)).join("")
+    + btn("Ganze Woche", "day", "week", "chip" + (view.day === "week" ? " on" : ""), `data-day="week" aria-pressed="${view.day === "week"}"`);
+  markReadyDays();
+  const act = $("#dayNav .on"), nav = $("#dayNav");
+  if (act) nav.scrollLeft = act.offsetLeft - nav.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2;
+}
+function renderProgram() {
+  if (!$("#content")) return;
+  renderProgramHead();
+  cards.clear();
   const groups = buildGroups(filteredAirings());
   const byCat = new Map(CATEGORY_ORDER.map(c => [c, []]));
   for (const g of groups) (byCat.get(g.rep.category) || byCat.get("Sonstige")).push(g);
@@ -785,265 +1095,311 @@ function render() {
     if (!arr.length) continue;
     arr.sort(sorter);
     const id = "cat-" + cat.replace(/[^a-z]/gi, "");
-    nav.push(`<a class="chip ${isPrio(cat) ? "prio" : ""}" href="#${id}" data-cat="${id}">${esc(cat)} <b>${arr.length}</b></a>`);
-    html.push(`<section class="cat" id="${id}"><h2>${esc(cat)} <small>${arr.length} Titel</small></h2><div class="grid">${arr.map(cardHtml).join("")}</div></section>`);
+    nav.push(`<a class="chip" href="#${id}" data-cat="${id}">${CAT_EMOJI[cat]} ${esc(cat)} <b>${arr.length}</b></a>`);
+    html.push(`<section class="cat" id="${id}">${sec(`${CAT_EMOJI[cat]} ${esc(cat)}`, pill(arr.length))}${ui.sort === "time" ? slotLists(arr) : cardList(arr)}</section>`);
   }
   $("#catNav").innerHTML = nav.join("");
+  const day = view.day === "week" ? "Letzte 7 Tage und heute" : fmtDay(tvDay(view.day).start, true);
+  const count = t => groups.filter(g => g.rep.type === t).length;
+  $("#range").textContent = groups.length ? `${day} · ${groups.length} Titel (${count("movie")} Filme, ${count("tv")} Serien)` : day;
   if (!html.length) {
-    const p = platform(view.platform);
-    const msg = !airings.length ? "Für diesen Tag wurden keine Sendungen gefunden."
-      : p && !view.q && view.type === "all" ? `Bei ${p.label} wurde für diesen Tag nichts gefunden.`
-      : "Keine Sendungen für diese Auswahl.";
-    $("#content").innerHTML = `<div class="status">${esc(msg)}</div>`;
+    const filtered = view.q || view.type !== "all" || view.platform !== "all";
+    $("#content").innerHTML = `<div class="status"><div class="em">🔎</div><h2>Nichts gefunden</h2><p>${filtered ? "Mit dieser Auswahl gibt es keine Sendung." : "Für diesen Tag gibt es keine Sendungen."}</p>
+      ${filtered && view.day !== "week" ? btn("In der ganzen Woche suchen", "day", "week", "primary") : ""}${filtered ? btn("Auswahl zurücksetzen", "resetFilter") : ""}</div>`;
     return;
   }
-  const count = t => groups.filter(g => g.rep.type === t).length;
-  $("#content").innerHTML = `<p class="hint" style="margin:14px 0 0">${groups.length} Titel · ${count("movie")} Filme · ${count("tv")} Serien</p>` + html.join("");
+  $("#content").innerHTML = html.join("");
   spyCategories();
 }
-
-function platformsHtml(keys) {
-  return keys.map(k => { const p = platform(k); return `<span class="plat" style="background:${p.color}">${esc(p.label)}</span>`; }).join("");
-}
-function scoreClass(v) { return v >= 7 ? "g" : v >= 5.5 ? "m" : "b"; }
-function typeLabel(a) {
-  if (a.type === "movie") return "Film";
-  if (a.type === "doc") return "Doku";
-  if (a.type === "show") return a.category === "Sonstige" ? "Sendung" : a.category;
-  return a.season && a.episode ? `Serie · S${a.season} E${a.episode}` : a.episode ? `Serie · Folge ${a.episode}` : "Serie";
-}
-
-function cardHtml(g) {
-  const a = g.rep, ch = channelById.get(a.ch), st = airState(a);
-  const img = imgUrl(g.img);
-  const more = g.airings.length - 1;
-  const isNewSeason = a.type === "tv" && a.episode === 1;
-  return `<article class="card" data-key="${esc(g.key)}">
-    <div class="poster">${img ? `<img loading="lazy" src="${img}" alt="${esc(a.title)}" onerror="this.remove()">` : `<div class="noimg">${esc(ch.name)}</div>`}
-      <span class="time">${fmtTime(a.start)}</span></div>
-    <div class="info">
-      <h3>${esc(a.title)}</h3>
-      ${a.type !== "movie" && a.sub ? `<div class="subt">${esc(a.sub)}</div>` : ""}
-      <div class="meta">
-        ${platformsHtml(g.plats)}
-        <span class="badge ${isNewSeason ? "new" : ""}">${esc(isNewSeason ? `Neue Staffel ${a.season || ""}`.trim() : typeLabel(a))}</span>
-        <span class="badge ${st.cls}">${st.txt}</span>
-      </div>
-      <div class="meta"><span><b style="color:var(--text);font-weight:600">${esc(ch.name)}</b> · ${esc(whenText(a))}–${fmtTime(a.end)}</span>${a.year ? `<span>· ${esc(a.year)}</span>` : ""}</div>
-      <p class="abstract">${esc(g.summary || "Keine Beschreibung verfügbar.")}</p>
-      <div class="ratings">
-        ${g.rating ? `<span class="score ${scoreClass(g.rating)}" title="Bewertung laut Programmführer">★ ${g.rating.toFixed(1)}</span>` : ""}
-        ${a.age ? `<span class="score n" title="Altersfreigabe">${esc(a.age)}</span>` : ""}
-        ${more > 0 ? `<span class="more">+ ${more} weitere ${more === 1 ? "Ausstrahlung" : "Ausstrahlungen"}</span>` : ""}
-      </div>
-    </div>
-  </article>`;
-}
-
-function renderHeader() {
-  const days = view.day === "week" ? [tvDay(REPLAY_DAYS), tvDay(0)] : [tvDay(view.day)];
-  const f = t => new Date(t).toLocaleDateString("de-CH", { weekday: "short", day: "numeric", month: "short" });
-  $("#range").textContent = view.day === "week"
-    ? `Programm vom ${f(days[0].start)} bis ${f(days[1].start)} · Replay 7 Tage`
-    : `Programm ${f(days[0].start)} ${new Date(days[0].start).getFullYear()} · 05:00–05:00 · Replay 7 Tage`;
-  $("#platformChips").innerHTML =
-    `<span class="chip ${view.platform === "all" ? "active" : ""}" data-p="all">Alle Anbieter</span>` +
-    PLATFORMS.map(p =>
-      `<span class="chip ${view.platform === p.key ? "active" : ""}" data-p="${p.key}"><span class="dot" style="background:${p.color}"></span>${p.label}</span>`).join("");
-  $("#dayNav").innerHTML =
-    Array.from({ length: REPLAY_DAYS + 1 }, (_, i) => i).reverse().map(i =>
-      `<span class="chip ${i === 0 ? "today" : ""} ${view.day === i ? "active" : ""}" data-day="${i}"><b>${esc(dayLabel(i))}</b></span>`).join("") +
-    `<span class="sep"></span><span class="chip ${view.day === "week" ? "active" : ""}" data-day="week">Ganze Woche</span>`;
-  markReadyDays();
-  const act = $("#dayNav .chip.active");
-  if (act) { const nav = $("#dayNav"); nav.scrollLeft = act.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2; }
-}
-
-function renderStatus(msg, progress) {
-  renderHeader();
-  $("#catNav").innerHTML = "";
-  $("#content").innerHTML = `<div class="status"><div class="spinner"></div><div id="statusMsg">${esc(msg)}</div>
-    ${progress !== undefined ? `<div class="progress"><div id="progBar"></div></div>` : ""}</div>`;
-}
-function updateProgress(f) { const b = $("#progBar"); if (b) b.style.width = Math.round(f * 100) + "%"; }
-function renderError(msg) {
-  $("#catNav").innerHTML = "";
-  $("#content").innerHTML = `<div class="status"><p class="error">${esc(msg)}</p>
-    <button class="primary" onclick="load(true)">Erneut versuchen</button></div>`;
-}
-
-/* ---------- Kategorie-Reiter: Sprung + aktive Markierung ---------- */
-let spyLockUntil = 0;
-function headerOffset() { return $("header").getBoundingClientRect().height + 8; }
-function setActiveCat(id) {
-  let activeChip = null;
-  document.querySelectorAll("#catNav .chip").forEach(c => {
-    const on = c.dataset.cat === id;
-    c.classList.toggle("active", on);
-    if (on) activeChip = c;
-  });
-  if (activeChip) {
-    const nav = $("#catNav");
-    const left = activeChip.offsetLeft - (nav.clientWidth - activeChip.offsetWidth) / 2;
-    nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+// Zwischentitel nach Tageszeit, bei „Ganze Woche“ nach Tag
+function slotLists(arr) {
+  const slots = new Map();
+  for (const g of arr) {
+    const s = view.day === "week" ? upper(dayName(g.rep.start)) : timeSlot(g.rep.start);
+    if (!slots.has(s)) slots.set(s, []);
+    slots.get(s).push(g);
   }
+  return [...slots].map(([s, gs]) => `<h3 class="dayline">${esc(s)}</h3>${cardList(gs)}`).join("");
+}
+const dayName = t => { const d = tvDayOffsetOf(t); return d === 0 ? "heute" : d === 1 ? "gestern" : fmtDay(tvDay(d).start, true); };
+
+/* Kategorie-Reiter: Sprung + aktive Markierung */
+let spyLockUntil = 0;
+const headerOffset = () => ($(".sticky")?.offsetHeight || 0) + 4;
+function setActiveCat(id) {
+  let act = null;
+  document.querySelectorAll("#catNav .chip").forEach(c => { const on = c.dataset.cat === id; c.classList.toggle("on", on); if (on) act = c; });
+  const nav = $("#catNav");
+  if (act) nav.scrollTo({ left: Math.max(0, act.offsetLeft - nav.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2), behavior: "smooth" });
 }
 function spyCategories() {
   if (Date.now() < spyLockUntil) return;
   const sections = [...document.querySelectorAll("section.cat")];
   if (!sections.length) return;
-  const limit = headerOffset() + 20;
+  const limit = headerOffset() + 30;
   let current = sections[0].id;
   for (const s of sections) if (s.getBoundingClientRect().top <= limit) current = s.id;
-  setActiveCat(current);
+  if ($("#catNav .on")?.dataset.cat !== current) setActiveCat(current);
 }
-$("#catNav").addEventListener("click", e => {
-  const a = e.target.closest("a[data-cat]"); if (!a) return;
-  e.preventDefault();
-  const sec = document.getElementById(a.dataset.cat); if (!sec) return;
-  setActiveCat(a.dataset.cat);
-  spyLockUntil = Date.now() + 1000;
-  window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - headerOffset(), behavior: "smooth" });
-});
 let spyRaf = 0;
 window.addEventListener("scroll", () => {
-  if (spyRaf) return;
+  if (spyRaf || tab !== "programm") return;
   spyRaf = requestAnimationFrame(() => { spyRaf = 0; spyCategories(); });
 }, { passive: true });
 
-/* ---------- Detailansicht ---------- */
-function openDetail(g) {
-  const a = g.rep, dlg = $("#detailDlg");
-  const meta = [typeLabel(a), a.dur ? a.dur + " Min." : "", a.year, a.country].filter(Boolean).map(esc).join(" · ");
-  const hero = imgUrl(g.img, true);
-  const rows = g.airings.map(x => {
-    const ch = channelById.get(x.ch), st = airState(x);
-    return `<li><span class="when">${esc(whenText(x))}–${fmtTime(x.end)}</span><span>${esc(ch.name)}</span>
-      ${platformsHtml(ch.on)}<span class="badge ${st.cls}">${st.txt}</span>
-      ${x.type === "tv" && (x.sub || x.episode) ? `<span class="ep">${x.season ? `S${x.season} ` : ""}${x.episode ? `E${x.episode}` : ""}${x.sub ? " · " + esc(x.sub) : ""}</span>` : ""}</li>`;
-  }).join("");
-  const q = encodeURIComponent(a.title + (a.type === "movie" && a.year ? " " + a.year : ""));
-  dlg.innerHTML = `
-    <div class="detail-hero" style="${hero ? `background-image:url('${hero}')` : ""}">
-      <button class="detail-close" aria-label="Schliessen" onclick="this.closest('dialog').close()">✕</button>
-    </div>
-    <div class="detail-body">
-      <h2>${esc(a.title)}</h2>
-      ${a.type === "tv" && a.sub ? `<div class="hint">${esc(a.sub)}</div>` : ""}
-      <div class="meta" style="margin:8px 0">${platformsHtml(g.plats)} <span>${meta}</span></div>
-      <div class="meta">${a.genres.map(x => `<span class="badge">${esc(x)}</span>`).join("")}
-        ${a.age ? `<span class="badge">${esc(a.age)}</span>` : ""}
-        ${g.rating ? `<span class="score ${scoreClass(g.rating)}">★ ${g.rating.toFixed(1)}</span>` : ""}</div>
-      <p class="overview">${esc(g.summary || "Keine Beschreibung verfügbar.")}</p>
-      ${a.directors.length ? `<div class="meta"><span>Regie: ${esc(a.directors.join(", "))}</span></div>` : ""}
-      ${a.actors.length ? `<div class="meta"><span>Mit: ${esc(a.actors.join(", "))}</span></div>` : ""}
-      <h4>${g.airings.length === 1 ? "Ausstrahlung" : `${g.airings.length} Ausstrahlungen`}</h4>
-      <ul class="airings">${rows}</ul>
-      <div class="links">
-        ${PLATFORMS.filter(p => g.plats.includes(p.key)).map(p => `<a class="icon-btn" href="${esc(p.url)}" target="_blank" rel="noopener">▶ ${esc(p.label)} öffnen</a>`).join("")}
-        <a class="icon-btn" href="https://www.imdb.com/find/?q=${q}" target="_blank" rel="noopener">IMDb</a>
-        <a class="icon-btn" href="https://www.youtube.com/results?search_query=${q}%20trailer" target="_blank" rel="noopener">🎬 Trailer</a>
-      </div>
-    </div>`;
-  dlg.showModal();
+/* Merkliste */
+function watchHtml() {
+  const all = Object.values(watch).map(w => ({ w, g: watchGroup(w) }));
+  const open = all.filter(x => x.w.saved && !x.w.seen), seen = all.filter(x => x.w.seen).sort((a, b) => b.w.seen - a.w.seen);
+  const st = x => airState(x.g.rep), by = f => (a, b) => f(a.g.rep) - f(b.g.rep);
+  const ready = open.filter(x => ["live", "replay"].includes(st(x))).sort(by(a => a.end)), soon = open.filter(x => st(x) === "soon").sort(by(a => a.start));
+  const own = open.filter(x => st(x) === "own"), gone = open.filter(x => st(x) === "gone");
+  const block = (t, xs) => xs.length ? sec(t, pill(xs.length)) + cardList(xs.map(x => x.g)) : "";
+  let out = head("Merkliste ❤️", all.length ? `${open.length} offen · ${seen.length} gesehen` : "Was du noch schauen möchtest");
+  if (!all.length) return out + `<div class="status"><div class="em">🍿</div><h2>Noch nichts gemerkt</h2><p>Tippe auf eine Sendung und dann auf „Merken“. Hier siehst du, wie lange das Replay noch läuft.</p>${btn("Im Programm stöbern", "tab", "programm", "primary")}</div>`;
+  const last = seen.find(x => x.w.saved);
+  if (!ready.length && !own.length && last && Date.now() - last.w.seen < 864e5)
+    out += `<section class="party">${confetti()}<div><div class="em" aria-hidden="true">🍿</div><h2>Alles geschaut!</h2><p>${soon.length ? `Als Nächstes: ${esc(soon[0].g.rep.title)}, ${esc(whenText(soon[0].g.rep))}` : "Auf deiner Merkliste wartet nichts mehr."}</p></div></section>`;
+  return out + block("Noch nicht gesehen", ready) + block("Kommt noch", soon) + block("Selbst eingetragen", own) + block("Replay abgelaufen", gone) + block("Gesehen", seen.slice(0, 40));
 }
 
-/* ---------- Einstellungen ---------- */
-function openSettings() {
-  $("#langSet").innerHTML = `<legend>Sender in diesen Sprachen laden</legend>` +
-    Object.entries(LANGS).map(([k, v]) => {
-      const n = CHANNELS.filter(c => c.lang === k).length;
-      return `<label><input type="checkbox" name="lang" value="${k}" ${settings.langs.includes(k) ? "checked" : ""}> ${v} <span class="hint">(${n})</span></label>`;
+/* Mehr */
+const THEMES = { dark: "Dunkel", light: "Hell", auto: "Wie auf dem Gerät eingestellt" };
+function moreHtml() {
+  const favs = CHANNELS.filter(c => ui.favs.includes(c.id)).map(c => c.name);
+  const langs = Object.keys(LANGS).filter(k => settings.langs.includes(k)).map(k => LANGS[k]);
+  return head("Mehr", "TV-Replay von SIMPX")
+    + sec("Dein Fernsehen") + `<div class="grid">${row("📡", "indigo", "Anbieter", esc(providerNames()), "sheet", "providers")}${row("⭐", "sun", "Lieblingssender", favs.length ? esc(favs.slice(0, 4).join(", ") + (favs.length > 4 ? ` und ${favs.length - 4} weitere` : "")) : "Noch keine gewählt", "sheet", "favs")}
+      ${row("🗣️", "mint", "Sprachen der Sender", esc(listNames(langs)), "sheet", "langs")}${row("↕️", "lilac", "Kategorien ordnen", esc(CATEGORY_ORDER.slice(0, 3).join(", ")) + " zuerst", "sheet", "order")}</div>`
+    + sec("Anzeige und Daten") + `<div class="grid">${row("🌗", "gray", "Darstellung", THEMES[ui.theme], "sheet", "theme")}${toggleRow("🛍️", "rose", "Teleshopping ausblenden", "Auch Erotik", "hideShop")}
+      ${toggleRow("⚡", "sun", "Tage vorladen", "Etwa 3 bis 4 MB pro Tag, einmalig", "prefetch")}${row("🔄", "indigo", "Heutiges Programm neu laden", "Sonst automatisch alle 30 Minuten", "reloadToday")}</div>`
+    + sec("Hilfe") + `<div class="grid"><div class="card"><a class="card-main" href="hilfe.html"><span class="tile" style="background:var(--t-mint)" aria-hidden="true">👋</span><span class="mid"><span class="title">So funktioniert’s</span><span class="line">Alle Funktionen kurz erklärt</span></span>${icon("next", "chev")}</a></div></div>
+    <p class="fine">Programmdaten und Bilder: öffentlicher TV-Programmführer von Swisscom (blue TV). Senderauswahl gemäss den Senderlisten von Zattoo (Schweiz) und FL1 TV. Replay ist bei beiden Anbietern in der Regel 7 Tage verfügbar (Zattoo: Abo „Premium“ oder „Ultimate“). Diese App ist inoffiziell und steht in keiner Verbindung zu Zattoo, FL1 oder Swisscom.</p>`;
+}
+
+/* ---------- Bottom-Sheets ---------- */
+const sheetEl = $("#sheet");
+let sheet = null, langDraft = [], own = null;
+function openSheet(name, arg = "") {
+  sheet = { name, arg };
+  if (name === "langs") langDraft = [...settings.langs];
+  drawSheet();
+  if (!sheetEl.open) sheetEl.showModal();
+  $("#sheet .sheet-body").scrollTop = 0;
+}
+function closeSheet() { if (sheetEl.open) sheetEl.close(); }
+function drawSheet() {
+  const [title, body] = SHEETS[sheet.name](sheet.arg), top = $("#sheet .sheet-body")?.scrollTop || 0;
+  const act = document.activeElement?.closest?.("#sheet [data-action]"), key = act && [act.dataset.action, act.dataset.value];
+  sheetEl.innerHTML = `<div class="sheet-head"><h2 id="sheetTitle" tabindex="-1" autofocus>${title}</h2><button type="button" class="round" data-action="closeSheet" aria-label="Schliessen">${icon("x")}</button></div><div class="sheet-body">${body}</div>`;
+  $("#sheet .sheet-body").scrollTop = top;
+  if (key) [...sheetEl.querySelectorAll("[data-action]")].find(e => e.dataset.action === key[0] && e.dataset.value === key[1] && !e.disabled)?.focus({ preventScroll: true });
+}
+sheetEl.addEventListener("click", e => { if (e.target === sheetEl) closeSheet(); });
+sheetEl.addEventListener("close", () => { sheet = null; own = null; sheetEl.innerHTML = ""; });
+
+const SHEETS = {
+  detail(id) {
+    const { g } = cards.get(id), a = g.rep, w = watch[itemKey(a)], hero = g.photo || imgUrl(g.img, true);
+    const meta = [typeLabel(a), a.dur ? a.dur + " Min." : "", a.type === "movie" ? "" : a.year, a.country].filter(Boolean).map(esc).join(" · ");
+    const several = new Set(g.airings.map(itemKey)).size > 1;
+    const rows = g.airings.filter(x => x.start).map((x, i) => {
+      const ch = channelById.get(x.ch), saved = !!watch[itemKey(x)]?.saved;
+      const ep = x.type === "tv" && (x.sub || x.episode) ? [x.season && x.episode ? `S${x.season} E${x.episode}` : x.episode ? `Folge ${x.episode}` : "", x.sub].filter(Boolean).join(" · ") : "";
+      return `<li><div><b>${esc(upper(whenText(x)))}${x.end > x.start ? "–" + fmtTime(x.end) : ""}</b> · ${esc(chName(x))}<div class="hint">${ep ? esc(ep) + "<br>" : ""}${esc(upper(airState(x) === "soon" ? "kommt noch" : stateText(x)))}${ch ? " · " + esc(listNames(ch.on.map(k => platform(k).label))) : ""}</div></div>
+        ${several ? btn(icon("heart"), "saveAir", id + "#" + i, "round heart", `aria-pressed="${saved}" aria-label="Diese Folge merken"`) : ""}</li>`;
     }).join("");
-  $("#settingsForm").hideShop.checked = !!settings.hideShop;
-  $("#settingsForm").prefetch.checked = !!settings.prefetch;
-  $("#settingsDlg").showModal();
+    const q = encodeURIComponent(a.title + (a.type === "movie" && a.year ? " " + a.year : ""));
+    return [esc(a.title), `${hero ? `<div class="dhero" style="background-image:url('${esc(hero)}')"></div>` : ""}
+      <p>${a.start ? `<b style="font-weight:800">${esc(chName(a))}</b> · ${esc(upper(whenText(a)))}` : esc(chName(a) || "Selbst eingetragen")}</p>
+      ${a.sub ? `<p class="hint">${esc(a.sub)}</p>` : ""}${meta ? `<p class="hint">${meta}</p>` : ""}
+      <div class="tags">${a.start ? `<span class="tag">${esc(upper(stateText(a)))}</span>` : ""}${a.genres.map(x => `<span class="tag">${esc(x)}</span>`).join("")}${a.age ? `<span class="tag">${esc(a.age)}</span>` : ""}${g.rating ? `<span class="tag ${scoreClass(g.rating)}">★ ${g.rating.toFixed(1)}</span>` : ""}</div>
+      <div class="pair" style="margin-top:16px">${btn(icon("heart", "fill") + (w?.saved ? "Gemerkt" : "Merken"), "save", id, "secondary", `aria-pressed="${!!w?.saved}"`)}${btn(icon("check") + (w?.seen ? "Gesehen ✓" : "Gesehen"), "seen", id, "secondary", `aria-pressed="${!!w?.seen}"`)}</div>
+      ${g.plats.length ? `<div class="pair">${PLATFORMS.filter(p => g.plats.includes(p.key)).map(p => `<a class="primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} öffnen</a>`).join("")}</div>` : ""}
+      ${a.own ? "" : `<p class="overview">${esc(g.summary || "Keine Beschreibung verfügbar.")}</p>`}
+      ${a.directors.length ? `<p class="hint" style="margin-top:10px">Regie: ${esc(a.directors.join(", "))}</p>` : ""}${a.actors.length ? `<p class="hint">Mit: ${esc(a.actors.join(", "))}</p>` : ""}
+      ${rows ? `<h3>${g.airings.length === 1 ? "Ausstrahlung" : `${g.airings.length} Ausstrahlungen`}</h3><ul class="rows">${rows}</ul>` : ""}
+      <h3>Mehr dazu</h3><div class="chips"><a class="chip" href="https://www.imdb.com/find/?q=${q}" target="_blank" rel="noopener">⭐ IMDb</a><a class="chip" href="https://www.youtube.com/results?search_query=${q}%20trailer" target="_blank" rel="noopener">🎬 Trailer</a></div>`];
+  },
+  live() {
+    const now = Date.now(), pos = new Map(CHANNELS.map((c, i) => [c.id, i]));
+    const list = listOf(0).filter(a => a.start <= now && a.end > now).sort((a, b) => isFav(b) - isFav(a) || pos.get(a.ch) - pos.get(b.ch));
+    return ["Läuft gerade", `<p class="hint" style="margin-bottom:10px">Lieblingssender zuerst</p>${cardList(list.map(a => groupOf(a.group, [a], a)))}`];
+  },
+  add: () => ["Was möchtest du dir merken?", `<div class="stack" style="margin-top:8px">${row("📷", "rose", "Foto", "Zum Beispiel aus der Programmzeitschrift", "photo")}${row("🗓️", "indigo", "Aus dem Programm", "Suchen, antippen, merken", "fromProgram")}${row("✏️", "sun", "Selbst eingeben", "Titel genügt", "own")}</div>`],
+  own() {
+    const o = own || (own = { title: "", ch: "", when: "", photo: "" });
+    return ["Sendung merken", `${o.photo ? `<div class="dhero" style="background-image:url('${esc(o.photo)}')"></div>` : ""}
+      <div class="field"><label for="ownTitle">Titel</label><input id="ownTitle" maxlength="120" autocomplete="off" value="${esc(o.title)}" placeholder="z. B. Tatort"></div>
+      <div id="ownHits">${ownHits()}</div>
+      <div class="field"><label for="ownCh">Sender, wenn du ihn weisst</label><select id="ownCh"><option value="">Weiss ich nicht</option>${CHANNELS.filter(c => receivable(c.id)).map(c => `<option value="${c.id}" ${String(c.id) === o.ch ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+      <div class="field"><label for="ownWhen">Sendezeit, wenn du sie weisst</label><input id="ownWhen" type="datetime-local" value="${esc(o.when)}"></div>
+      <div class="stack">${btn("Merken", "ownSave", "", "primary", o.title.trim() ? "" : "disabled")}</div>`];
+  },
+  filter: () => ["Filter und Reihenfolge", `${ui.providers.length > 1 ? `<h3>Anbieter</h3>${seg("platform", [["all", "Alle"], ...PLATFORMS.filter(p => ui.providers.includes(p.key)).map(p => [p.key, esc(p.label)])], view.platform)}` : ""}
+    <h3>Reihenfolge in jeder Kategorie</h3>${seg("sort", [["new", "Neueste zuerst"], ["time", "Nach Uhrzeit"]], ui.sort)}
+    <p class="hint" style="margin-top:8px">„Neueste zuerst“ richtet sich nach Erscheinungsjahr oder Datum der Folge.</p>
+    <div class="stack">${btn("Kategorien ordnen", "sheet", "order")}${btn("Fertig", "closeSheet", "", "primary")}</div>`],
+  providers: () => ["Wo schaust du fern?", providerTiles() + `<div class="stack">${btn("Fertig", "closeSheet", "", "primary")}</div>`],
+  favs: () => ["Lieblingssender", `<p class="hint" style="margin-bottom:12px">Sie kommen unter „Jetzt“ zuerst.</p>${senderChips(true)}<div class="stack">${btn("Fertig", "closeSheet", "", "primary")}</div>`],
+  langs: () => ["Sprachen der Sender", `<div class="chips">${Object.entries(LANGS).map(([k, v]) => chip(langDraft.includes(k), "lang", k, `${v} <b>${CHANNELS.filter(c => c.lang === k).length} Sender</b>`)).join("")}</div>
+    <p class="hint" style="margin-top:12px">Mehr Sprachen bedeuten mehr Daten. Nach einer Änderung lädt die App die Tage neu.</p><div class="stack">${btn("Speichern", "langSave", "", "primary", langDraft.length ? "" : "disabled")}</div>`],
+  theme: () => ["Darstellung", seg("theme", [["dark", "Dunkel"], ["light", "Hell"], ["auto", "Automatisch"]], ui.theme)],
+  order: moved => ["Kategorien ordnen", `<p class="hint" style="margin-bottom:12px">In dieser Reihenfolge erscheinen sie im Programm. Die ersten drei haben auch unter „Jetzt“ Vorrang.</p>
+    <ol class="rows">${CATEGORY_ORDER.map((c, i) => `<li class="${c === moved ? "moved" : ""}"><span class="num">${i + 1}.</span><div><b>${CAT_EMOJI[c]} ${esc(c)}</b></div>
+      ${btn(icon("up"), "move", `${c}|-1`, "round", `aria-label="${esc(c)} nach oben" ${i ? "" : "disabled"}`)}${btn(icon("down"), "move", `${c}|1`, "round", `aria-label="${esc(c)} nach unten" ${i < CATEGORY_ORDER.length - 1 ? "" : "disabled"}`)}</li>`).join("")}</ol>
+    <div class="stack">${btn("Fertig", "closeSheet", "", "primary")}${btn("Standard wiederherstellen", "orderReset", "", "link")}</div>`],
+};
+
+// Beim Eintippen passende Sendungen aus den geladenen Tagen anbieten
+function ownHits() {
+  const q = own.title.trim().toLowerCase(); if (q.length < 3) return "";
+  const list = [...dayData.values()].flatMap(d => d.list).filter(a => wanted(a) && a.title.toLowerCase().includes(q));
+  const hits = pickAirings(list, 3);
+  return hits.length ? `<h3>Im Programm gefunden</h3>${cardList(hits)}` : "";
 }
-$("#settingsForm").addEventListener("submit", () => {
-  const langs = [...document.querySelectorAll("#langSet input:checked")].map(i => i.value);
-  const langsChanged = langs.join() !== settings.langs.join();
-  settings = { ...settings, langs: langs.length ? langs : ["de"], hideShop: $("#settingsForm").hideShop.checked, prefetch: $("#settingsForm").prefetch.checked };
-  store.set(LS_SETTINGS, settings);
-  if (langsChanged) { dayData.clear(); load(); } else { render(); setTimeout(prefetchPast, 500); }
-});
-$("#settingsCancel").onclick = () => $("#settingsDlg").close();
-$("#settingsBtn").onclick = openSettings;
-$("#reloadBtn").onclick = () => load(true);
-
-/* ---------- Dialog: Reihenfolge der Kategorien ---------- */
-function renderOrderDlg(movedCat) {
-  const n = CATEGORY_ORDER.length;
-  $("#orderDlg").innerHTML = `<div class="order-wrap">
-    <h2>Reihenfolge der Kategorien</h2>
-    <p>Mit ▲ und ▼ verschieben. Die Kategorien erscheinen in dieser Reihenfolge; die ersten drei werden hervorgehoben.</p>
-    <ol class="order-list">${CATEGORY_ORDER.map((c, i) => `
-      <li class="${i < 3 ? "prio" : ""} ${c === movedCat ? "moved" : ""}">
-        <span class="num">${i + 1}.</span><span class="name">${esc(c)}</span>
-        <button data-mv="${i}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="${esc(c)} nach oben">▲</button>
-        <button data-mv="${i}" data-d="1" ${i === n - 1 ? "disabled" : ""} aria-label="${esc(c)} nach unten">▼</button>
-      </li>`).join("")}</ol>
-    <div class="order-actions">
-      <button class="icon-btn" data-reset>Standard wiederherstellen</button>
-      <span class="grow"></span>
-      <button class="primary" data-done>Fertig</button>
-    </div></div>`;
+function saveOwn() {
+  const title = own.title.trim(); if (!title) return;
+  const start = own.when ? new Date(own.when).getTime() : 0, id = "own" + Date.now();
+  watch[id] = { a: { own: true, id, group: id, ch: Number(own.ch) || null, start, end: start, dur: 0, type: "own", category: "Sonstige", title, sub: "", summary: "", year: "", released: "", country: "", age: "", rating: null, img: null, genres: [], directors: [], actors: [] },
+    airs: [{ id, ch: Number(own.ch) || null, start, end: start }], saved: Date.now(), seen: 0, photo: own.photo };
+  if (!saveWatch()) { delete watch[id]; return; }
+  closeSheet(); go("merkliste"); toast("Gemerkt.");
 }
-function saveOrder() { store.set(LS_ORDER, CATEGORY_ORDER); }
-$("#orderBtn").onclick = () => { renderOrderDlg(); $("#orderDlg").showModal(); };
-$("#orderDlg").addEventListener("click", e => {
-  const dlg = $("#orderDlg");
-  if (e.target === dlg || e.target.closest("[data-done]")) { dlg.close(); return; }
-  if (e.target.closest("[data-reset]")) { CATEGORY_ORDER = [...DEFAULT_ORDER]; saveOrder(); renderOrderDlg(); return; }
-  const b = e.target.closest("[data-mv]"); if (!b) return;
-  const i = Number(b.dataset.mv), j = i + Number(b.dataset.d);
-  if (j < 0 || j >= CATEGORY_ORDER.length) return;
-  const list = dlg.querySelector(".order-list"), scroll = list.scrollTop;
-  [CATEGORY_ORDER[i], CATEGORY_ORDER[j]] = [CATEGORY_ORDER[j], CATEGORY_ORDER[i]];
-  saveOrder();
-  renderOrderDlg(CATEGORY_ORDER[j]);
-  dlg.querySelector(".order-list").scrollTop = scroll;
-  dlg.querySelector(`[data-mv="${j}"][data-d="${b.dataset.d}"]`)?.focus();
+$("#photoIn").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const url = URL.createObjectURL(f);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    own = { title: "", ch: "", when: "", photo: c.toDataURL("image/jpeg", .75) };
+    openSheet("own");
+  } catch { toast("Dieses Bild lässt sich nicht öffnen."); }
+  finally { URL.revokeObjectURL(url); }
 });
-$("#orderDlg").addEventListener("close", () => { if (airings.length) render(); });
 
-/* ---------- Filter-Events ---------- */
-$("#platformChips").addEventListener("click", e => {
-  const c = e.target.closest("[data-p]"); if (!c) return;
-  const k = c.dataset.p;
-  view.platform = (k === view.platform) ? "all" : k;
-  render();
-  window.scrollTo({ top: 0 });
-});
-$("#dayNav").addEventListener("click", e => {
-  const c = e.target.closest("[data-day]"); if (!c) return;
-  view.day = c.dataset.day === "week" ? "week" : Number(c.dataset.day);
-  window.scrollTo({ top: 0 });
-  load();
-});
-$("#typeSeg").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  view.type = b.dataset.v;
-  document.querySelectorAll("#typeSeg button").forEach(x => x.classList.toggle("active", x === b));
-  render();
-});
-$("#search").oninput = e => { view.q = e.target.value; render(); };
-$("#content").addEventListener("click", e => {
-  const c = e.target.closest(".card"); if (!c) return;
-  const g = buildGroups(filteredAirings()).find(x => x.key === c.dataset.key);
-  if (g) openDetail(g);
-});
-$("#detailDlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+/* ---------- Aktionen ---------- */
+// Nach Merken oder Abhaken: im Programm nur die betroffenen Karten neu zeichnen, damit die Liste stehen bleibt
+function refreshItems() {
+  if (tab !== "programm") render();
+  else document.querySelectorAll("#content .card").forEach(el => {
+    const c = cards.get(el.dataset.card), html = cardHtml(c.g, c.due), tmp = document.createElement("template");
+    tmp.innerHTML = html;
+    const next = tmp.content.firstElementChild;
+    if (next.className === el.className && next.querySelector(".line").textContent === el.querySelector(".line").textContent) return;
+    const act = el.contains(document.activeElement) && document.activeElement.dataset.action;
+    el.replaceWith(next); if (act) next.querySelector(`[data-action="${act}"]`).focus({ preventScroll: true });
+  });
+}
+function toggleMark(a, field) {
+  const on = !watch[itemKey(a)]?.[field];
+  if (!markItem(a, field, on)) return;
+  toast(field === "saved" ? on ? "Gemerkt." : "Von der Merkliste entfernt." : on ? "Als gesehen markiert." : "Wieder offen.");
+  const keep = new Map(cards);                       // offene Detailansicht braucht ihre Karte weiterhin
+  refreshItems();
+  for (const [k, v] of keep) if (!cards.has(k)) cards.set(k, v);
+  if (sheet) drawSheet();
+}
+function toggleIn(list, v) { const i = list.indexOf(v); if (i < 0) list.push(v); else list.splice(i, 1); }
 
-// Nach Mitternacht/05:00 oder nach längerer Pause beim Zurückkehren auffrischen
+const ACTIONS = {
+  tab: go, closeSheet,
+  sheet: v => openSheet(v),
+  open: id => openSheet("detail", id),
+  seen: id => toggleMark(cards.get(id).g.rep, "seen"),
+  save: id => toggleMark(cards.get(id).g.rep, "saved"),
+  saveAir(v) { const i = v.lastIndexOf("#"); toggleMark(cards.get(v.slice(0, i)).g.airings.filter(x => x.start)[Number(v.slice(i + 1))], "saved"); },
+  start() { ui.onboarded = true; saveUi(); render(); window.scrollTo(0, 0); },
+  provider(k) {
+    if (ui.providers.length === 1 && ui.providers[0] === k) { toast("Mindestens ein Anbieter muss gewählt sein."); return; }
+    toggleIn(ui.providers, k); if (!ui.providers.includes(view.platform)) view.platform = "all";
+    saveUi(); render(); if (sheet) drawSheet();
+  },
+  fav(v) { toggleIn(ui.favs, Number(v)); saveUi(); render(); if (sheet) drawSheet(); },
+  allSenders() { allSenders = true; render(); },
+  day(v) { view.day = v === "week" ? "week" : Number(v); programScroll = 0; window.scrollTo(0, 0); load(); },
+  type(v) { view.type = v; renderProgram(); },
+  platform(v) { view.platform = v; renderProgram(); drawSheet(); },
+  sort(v) { ui.sort = v; saveUi(); renderProgram(); drawSheet(); },
+  resetFilter() { view.q = ""; view.type = view.platform = "all"; $("#search").value = ""; renderProgram(); },
+  reload: () => load(true),
+  retryToday: () => { todayError = ""; render(); ensureToday(); },
+  reloadToday() { go("jetzt"); ensureToday(true); },
+  toggle(k) { settings = { ...settings, [k]: !settings[k] }; store.set(LS_SETTINGS, settings); render(); if (k === "prefetch") setTimeout(prefetchPast, 500); },
+  lang(k) { toggleIn(langDraft, k); drawSheet(); },
+  langSave() {
+    const langs = Object.keys(LANGS).filter(k => langDraft.includes(k)), changed = langs.join() !== settings.langs.join();
+    settings = { ...settings, langs }; store.set(LS_SETTINGS, settings); closeSheet();
+    if (changed) { dayData.clear(); airings = []; ensureToday(); }
+    render();
+  },
+  theme(v) { ui.theme = v; saveUi(); applyTheme(); render(); drawSheet(); },
+  move(v) {
+    const [c, d] = v.split("|"), i = CATEGORY_ORDER.indexOf(c), j = i + Number(d);
+    if (j < 0 || j >= CATEGORY_ORDER.length) return;
+    [CATEGORY_ORDER[i], CATEGORY_ORDER[j]] = [CATEGORY_ORDER[j], CATEGORY_ORDER[i]];
+    store.set(LS_ORDER, CATEGORY_ORDER); sheet.arg = c; drawSheet(); sheet.arg = ""; render();
+  },
+  orderReset() { CATEGORY_ORDER = [...DEFAULT_ORDER]; store.set(LS_ORDER, CATEGORY_ORDER); drawSheet(); render(); },
+  photo: () => $("#photoIn").click(),
+  own() { own = null; openSheet("own"); },
+  ownSave: saveOwn,
+  fromProgram() { closeSheet(); go("programm"); window.scrollTo(0, 0); $("#search").focus(); },
+};
+document.addEventListener("click", e => {
+  const cat = e.target.closest("a[data-cat]");
+  if (cat) {
+    e.preventDefault();
+    const s = document.getElementById(cat.dataset.cat); if (!s) return;
+    setActiveCat(s.id); spyLockUntil = Date.now() + 1000;
+    window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - headerOffset(), behavior: "smooth" });
+    return;
+  }
+  const b = e.target.closest("[data-action]");
+  if (b && !b.disabled) ACTIONS[b.dataset.action](b.dataset.value);
+});
+let searchTimer = 0;
+document.addEventListener("input", e => {
+  if (e.target.id === "search") { view.q = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(renderProgram, 150); }
+  if (e.target.id === "ownTitle") { own.title = e.target.value; $("#ownHits").innerHTML = ownHits(); $('[data-action="ownSave"]').disabled = !own.title.trim(); }
+  if (e.target.id === "ownCh") own.ch = e.target.value;
+  if (e.target.id === "ownWhen") own.when = e.target.value;
+});
+
+/* ---------- Darstellung ---------- */
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const dark = ui.theme === "dark" || (ui.theme === "auto" && darkMq.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $('meta[name="theme-color"]').setAttribute("content", dark ? "#121315" : "#F7F8FA");
+}
+darkMq.addEventListener("change", applyTheme);
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+  const el = document.createElement("div"); el.className = "splash"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = MARK.replace('width="22" height="22"', 'width="84" height="84"') + "SIMPX<small>Dein Alltag. Einfach gelöst.</small>";
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1100);
+}
+
+/* ---------- Auffrischen ---------- */
+// Nach Mitternacht/05:00 oder nach längerer Pause beim Zurückkehren
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && view.day === 0 && airings.length) {
-    const today = tvDay(0).key;
-    if (!isFresh(tvDay(0), dayData.get(today))) load(); else render();
+  if (document.visibilityState !== "visible" || !ui.onboarded || sheet) return;
+  if (tab === "jetzt") { render(); ensureToday(); }
+  else if (tab === "programm" && view.day === 0 && airings.length) {
+    if (!isFresh(tvDay(0), dayData.get(tvDay(0).key))) load(); else renderProgram();
   }
 });
+setInterval(() => {   // Fortschritt und „Läuft jetzt“ aktuell halten
+  if (document.visibilityState === "visible" && ui.onboarded && tab === "jetzt" && !sheet && !todayError) ensureToday();
+}, 60e3);
 
 pruneCache();
-load();
+pruneWatch();
+applyTheme();
+render();
+ensureToday();
 </script>
 </body>
 </html>

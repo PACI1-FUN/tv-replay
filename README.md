@@ -1,0 +1,21 @@
+# TV-Replay
+
+Was jetzt läuft, was heute noch kommt und welches Replay bald verschwindet. Für Zattoo (Schweiz) und FL1. Teil der App-Familie SIMPX.
+
+- **App öffnen:** https://paci1-fun.github.io/tv-replay/
+- Programmdaten und Bilder: öffentlicher TV-Programmführer von Swisscom. Die App ist inoffiziell.
+
+## Aufbau
+
+- `index.html`: Senderliste, Laden der Daten und Oberfläche, ohne Build-Schritt
+- `hilfe.html`: Anleitung
+- `fonts/`: Fredoka und Nunito (SIL Open Font License), `assets/`: App-Icon
+- Design: `.claude/skills/simpx-ui-app/`, App-Farbe Indigo #3F5BD9
+
+## Gespeicherte Daten
+
+Alles bleibt im Browser: `tvr:settings` und `tvr:catorder` (unverändert seit der ersten Version), `tvr:ui` (Anbieter, Lieblingssender, Darstellung), `tvr:watch` (Merkliste, Gesehenes) und die geladenen Tage in der IndexedDB `tv-replay`.
+
+## Veröffentlichen
+
+GitHub Pages baut aus `main`: Ein Merge ist sofort online.
