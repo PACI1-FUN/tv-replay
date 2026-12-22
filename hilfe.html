@@ -1,207 +1,163 @@
 <!doctype html>
-<html lang="de">
+<html lang="de-CH" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1d5e">
-<title>Hilfe – TV Replay</title>
+<meta name="theme-color" content="#121315">
+<title>So funktioniert’s – TV-Replay</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
-  :root {
-    --bg: #0b1d5e; --panel: #13297a; --panel-2: #1a3490; --line: #2c48a8; --royal: #4169e1;
-    --text: #f3f6ff; --muted: #b3c0ea; --accent: #f5c518; --good: #3ecf8e;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; color: var(--text); background: var(--bg);
-    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
-  a { color: #9fb6ff; }
-  header { position: sticky; top: 0; z-index: 5; background: rgba(11,29,94,.95); backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
-  header .in { max-width: 820px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
-  header h1 { margin: 0; font-size: 19px; flex: 1; }
-  .back { background: var(--royal); color: #fff; text-decoration: none; border-radius: 999px; padding: 7px 16px; font-weight: 600; font-size: 14px; white-space: nowrap; }
-  .back:hover { background: #5a7be0; }
-  nav.toc { max-width: 820px; margin: 0 auto; padding: 0 20px 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  nav.toc::-webkit-scrollbar { display: none; }
-  nav.toc a { white-space: nowrap; text-decoration: none; color: var(--text); font-size: 13px; border: 1px solid var(--line);
-    background: var(--panel); border-radius: 999px; padding: 4px 11px; }
-  main { max-width: 820px; margin: 0 auto; padding: 10px 20px 80px; }
-  section { scroll-margin-top: 110px; }
-  h2 { font-size: 21px; margin: 34px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
-  h3 { font-size: 17px; margin: 24px 0 8px; color: var(--accent); }
-  p, li { color: #dde4fa; }
-  li { margin-bottom: 4px; }
-  .lead { font-size: 17px; }
-  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
-  .box.note { border-color: var(--accent); }
-  .tbl { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { background: var(--panel-2); font-weight: 700; white-space: nowrap; }
-  tr:last-child td { border-bottom: 0; }
-  .k { display: inline-block; border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 0 7px; font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .b { display: inline-block; border-radius: 5px; padding: 0 7px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid; }
-  .live { background: #3a1212; border-color: #7a2020; color: #ff7a7a; }
-  .replay { background: #0f2a20; border-color: #1f5a40; color: var(--good); }
-  .soon { background: #14213a; border-color: #23406e; color: #8fb6ff; }
-  .gone { background: var(--panel-2); border-color: var(--line); color: var(--muted); }
-  .new { background: #2b2410; border-color: #6b5a1a; color: var(--accent); }
-  .plat { display: inline-block; color: #fff; border-radius: 5px; padding: 0 7px; font-size: 13px; font-weight: 700; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); vertical-align: middle; }
-  @media (max-width: 640px) {
-    header .in, nav.toc, main { padding-left: 16px; padding-right: 16px; }
-    table { font-size: 13px; }
-    th, td { padding: 7px 9px; }
-  }
+/* SIMPX-Design: App-Farbe nur für aktiven Tab, „+“ und Fälliges. Tokens siehe .claude/skills/simpx-ui-app */
+@font-face { font-family: Fredoka; src: url(fonts/fredoka-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); font-weight: 700 800; font-display: swap; }
+:root {
+  --bg: #F7F8FA; --card: #FFFFFF; --text: #16181D; --muted: #6B7280; --line: #E8EAEE; --ring: #CDD2D9; --done: #A3AAB3; --chip: #EEF0F3; --tab: #FFFFFF;
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.06);
+  --accent: #3F5BD9; --accent-text: #3F5BD9;
+  --t-indigo: #E3E8FC; --t-sun: #FFF3D1; --t-rose: #FFE5EC; --t-lilac: #EEE8FF; --t-mint: #DFF5EE; --t-gray: #EEF0F3;
+  --party-1: #E3E8FC; --party-2: #FFF3D1; --good: #1D7A4C; --mid: #8A5A00; --bad: #C62F3B;
+  --tabbar: calc(76px + env(safe-area-inset-bottom, 0px)); --max: 1080px;
+  --font-head: Fredoka, system-ui, sans-serif, "Noto Color Emoji";
+  --font-body: Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Noto Color Emoji";
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #121315; --card: #1C1E21; --text: #F2F3F5; --muted: #9AA0A8; --line: #2A2D31; --ring: #474C53; --done: #5C626A; --chip: #25282C; --tab: #18191C;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.3);
+  --accent-text: #8EA1F7;
+  --t-indigo: #232A48; --t-sun: #3A3320; --t-rose: #3A2229; --t-lilac: #2B2740; --t-mint: #1C3530; --t-gray: #26292D;
+  --party-1: #232A48; --party-2: #3A3320; --good: #5CCB93; --mid: #F0BC5E; --bad: #FF8A8F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overscroll-behavior-x: none; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body); font-weight: 600; font-size: 15px; line-height: 1.45; background: var(--bg); color: var(--text); min-height: 100vh; min-height: 100dvh;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; }
+[hidden] { display: none !important; }
+.hint { color: var(--muted); font-size: 13.5px; }
+.page { max-width: var(--max); margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--tabbar) + 104px) max(16px, env(safe-area-inset-left, 0px)); }
+.page-head { padding: 0 4px 6px; display: flex; align-items: flex-start; gap: 10px; }
+.page-head > div { flex: 1; min-width: 0; }
+.page-head h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.page-head p { color: var(--muted); margin-top: 4px; }
+
+
+.page { max-width: 720px; padding-bottom: 48px; }
+.mark { display: flex; align-items: center; gap: 7px; font: 600 16px var(--font-head); letter-spacing: .04em; margin: 0 4px 12px; }
+.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 8px -16px 0; padding: max(8px, env(safe-area-inset-top, 0px)) 16px 10px; }
+.toc::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 40px; padding: 6px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); font-size: 14.5px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
+section { scroll-margin-top: 64px; }
+h2 { font-size: 20px; margin: 24px 4px 10px; }
+.box { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 16px; }
+.box > * + * { margin-top: 10px; }
+.box ul { padding-left: 20px; } .box li + li { margin-top: 7px; } .box b { font-weight: 800; }
+.primary { min-height: 56px; border-radius: 18px; margin-top: 28px; background: var(--text); color: var(--bg); font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 </style>
+<script>
+// gleiche Darstellung wie in der App
+try {
+  const t = (JSON.parse(localStorage.getItem("tvr:ui")) || {}).theme || "dark";
+  const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#121315" : "#F7F8FA";
+} catch {}
+</script>
 </head>
 <body>
-<header>
-  <div class="in">
-    <h1>Hilfe</h1>
-    <a class="back" href="./">← Zur App</a>
-  </div>
-  <nav class="toc">
-    <a href="#tage">Tage</a>
-    <a href="#anbieter">Anbieter</a>
-    <a href="#liste">Liste &amp; Karten</a>
-    <a href="#filter">Filter &amp; Suche</a>
-    <a href="#kategorien">Kategorien ordnen</a>
-    <a href="#detail">Detailansicht</a>
-    <a href="#einstellungen">Einstellungen &amp; Daten</a>
-  </nav>
-</header>
-
-<main>
-<p class="lead">Die App zeigt das Fernsehprogramm von <b>heute</b> und den <b>7 Tagen davor</b> – also den
-Zeitraum, den <b>Zattoo</b> und <b>FL1</b> als Replay anbieten – mit Bild, Kurzbeschreibung und Bewertung,
-eingeteilt in Kategorien.</p>
-
-<!-- ============================================================ -->
-<section id="tage">
-<h2>1. Tag wählen</h2>
-<p>In der zweiten Zeile stehen die Tage: <span class="k">Mo., 7.12.</span> … <span class="k">Gestern</span>
-<span class="k">Heute</span> und ganz rechts <span class="k">Ganze Woche</span>.</p>
+<main class="page">
+<div class="mark"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#2E8B57" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-0.00" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#D97724" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-20.94" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#00809D" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-41.89" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#D62839" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-62.83" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#9B3FD1" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-83.78" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#3F5BD9" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="11.89 125.66" stroke-dashoffset="-104.72" transform="rotate(-90 24 24)"/><path d="M16 24.5l5.5 5.5L32.5 18.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>SIMPX</div>
+<header class="page-head"><div><h1>So funktioniert’s 👋</h1><p>TV-Replay zeigt, was heute läuft und was du von den letzten 7 Tagen noch nachschauen kannst.</p></div></header>
+<nav class="toc" aria-label="Inhalt"><a class="chip" href="#jetzt">📺 Jetzt</a><a class="chip" href="#programm">🗓️ Programm</a><a class="chip" href="#karten">🃏 Karten</a><a class="chip" href="#merkliste">❤️ Merkliste</a><a class="chip" href="#mehr">⚙️ Mehr</a><a class="chip" href="#daten">🔒 Daten und Replay</a></nav>
+<section id="jetzt">
+<h2>📺 Jetzt</h2>
+<div class="box">
+<p>Oben steht, was gerade läuft. Deine Lieblingssender kommen zuerst, dann Filme, Serien und deine ersten drei Kategorien.</p>
 <ul>
-  <li>Ein <b>Fernsehtag</b> geht von <b>05:00 bis 05:00 Uhr</b>. Was um 01:30 Uhr nachts läuft, gehört also noch zum Vortag.</li>
-  <li><span class="k">Ganze Woche</span> zeigt alle 8 Tage zusammen, die neuesten Sendungen zuerst.</li>
-  <li>Ein <span class="dot"></span> <b>grüner Punkt</b> am Tag bedeutet: Dieser Tag ist schon geladen und öffnet sofort
-  (siehe <a href="#einstellungen">Abschnitt 7</a>).</li>
-  <li>Beim Öffnen steht immer <span class="k">Heute</span>.</li>
+  <li><b>Replay läuft bald ab:</b> gemerkte Sendungen, die in weniger als 2 Tagen verschwinden. Hast du keine, siehst du Vorschläge aus dem Abendprogramm.</li>
+  <li><b>Läuft gerade:</b> „Alle“ zeigt jeden Sender auf einen Blick.</li>
+  <li><b>Kommt heute noch:</b> Tipps für den Abend.</li>
 </ul>
+</div>
 </section>
-
-<!-- ============================================================ -->
-<section id="anbieter">
-<h2>2. Anbieter wählen</h2>
-<p>Oben stehen die Knöpfe <span class="k">Alle Anbieter</span> <span class="k">Zattoo</span> <span class="k">FL1</span>.</p>
+<section id="programm">
+<h2>🗓️ Programm</h2>
+<div class="box">
+<p>Heute und die 7 Tage davor, eingeteilt in Kategorien.</p>
 <ul>
-  <li><b>Einen Anbieter antippen</b> zeigt nur Sendungen auf Sendern, die man bei diesem Anbieter empfängt.</li>
-  <li><b>Denselben Anbieter nochmals antippen</b> oder <span class="k">Alle Anbieter</span> zeigt wieder alles.</li>
-  <li>Die meisten Sender gibt es bei beiden. Nur bei Zattoo sind z. B. TeleBärn, Telebasel, Tele 1, Toggo plus;
-  nur bei FL1 z. B. SAT.1 GOLD, ServusTV, DF1, TV Rheintal.</li>
+  <li>Ein <b>Fernsehtag</b> geht von 05:00 bis 05:00 Uhr. Was um 01:30 Uhr läuft, gehört also noch zum Vortag.</li>
+  <li>Ein <b>grüner Punkt</b> am Tag heisst: schon geladen, öffnet sofort.</li>
+  <li>Ein Tipp auf eine <b>Kategorie</b> springt dorthin. Die Zahl ist die Anzahl Titel.</li>
+  <li>Die <b>Suche</b> findet Titel, Folgen, Sender, Kategorien und Schauspieler. Zusammen mit „Ganze Woche“ findest du zum Beispiel jeden „Tatort“.</li>
+  <li>Der Knopf neben der Suche öffnet <b>Filter und Reihenfolge</b>: nur ein Anbieter, „Neueste zuerst“ oder „Nach Uhrzeit“.</li>
+  <li>Der runde Pfeil oben rechts lädt den gewählten Tag neu.</li>
 </ul>
+<p>Die Kategorie richtet sich nach dem Hauptgenre im Programmführer. Der Tatort steht deshalb unter Krimi, auch wenn er zusätzlich als Thriller gilt.</p>
+</div>
 </section>
-
-<!-- ============================================================ -->
-<section id="liste">
-<h2>3. Die Liste und die Karten</h2>
-<p>Die Sendungen sind in <b>Kategorien</b> eingeteilt (Thriller, Krimi, Science-Fiction, Action, Drama, Komödie,
-Nachrichten, Sport …). Die Reiter-Leiste oben (z. B. <span class="k">Krimi 52</span>) springt per Antippen zur
-Kategorie; die Zahl ist die Anzahl Karten. Beim Scrollen wird der Reiter der aktuellen Kategorie markiert.</p>
-<p>In welche Kategorie eine Sendung kommt, bestimmt ihr <b>Hauptgenre</b> laut Programmführer – der Tatort
-steht also unter Krimi, auch wenn er zusätzlich als Thriller geführt wird.</p>
-<p>Innerhalb einer Kategorie stehen die Karten <b>nach Sendezeit</b> (früheste zuerst); bei „Ganze Woche“ die
-neuesten zuerst.</p>
-
-<h3>Was auf einer Karte steht</h3>
-<div class="tbl"><table>
-  <tr><th>Teil</th><th>Bedeutung</th></tr>
-  <tr><td>Uhrzeit oben links im Bild</td><td>Beginn der Sendung</td></tr>
-  <tr><td><span class="plat" style="background:#e8730c">Zattoo</span> <span class="plat" style="background:#0b7fc4">FL1</span></td><td>Bei welchem Anbieter der Sender läuft</td></tr>
-  <tr><td><span class="k">Film</span> <span class="k">Serie · S2 E5</span> <span class="k">Nachrichten</span> …</td><td>Art der Sendung, bei Serien Staffel und Folge</td></tr>
-  <tr><td><span class="b new">Neue Staffel 3</span></td><td>Erste Folge einer Staffel</td></tr>
-  <tr><td><b>SRF 1</b> · Heute 20:05–21:45 · 2024</td><td>Sender, Sendezeit und Produktionsjahr</td></tr>
-  <tr><td>★ 6.4 · 12+</td><td>Bewertung laut Programmführer (Skala 1–10, meist nur bei Filmen) und Altersfreigabe</td></tr>
-  <tr><td>+ 2 weitere Ausstrahlungen</td><td>Die Sendung läuft im gewählten Zeitraum mehrmals</td></tr>
-</table></div>
-
-<h3>Status einer Ausstrahlung</h3>
-<div class="tbl"><table>
-  <tr><th>Abzeichen</th><th>Bedeutung</th></tr>
-  <tr><td><span class="b live">● Läuft jetzt</span></td><td>Die Sendung läuft gerade</td></tr>
-  <tr><td><span class="b replay">↺ Replay</span></td><td>Vorbei, aber noch als Replay abrufbar (bis 7 × 24 Stunden nach Sendeschluss)</td></tr>
-  <tr><td><span class="b gone">Replay abgelaufen</span></td><td>Älter als 7 Tage – nicht mehr abrufbar</td></tr>
-  <tr><td><span class="b soon">Demnächst</span></td><td>Läuft heute noch</td></tr>
-</table></div>
-<p>Wiederholungen eines Films und alle Folgen einer Serie bzw. Sendung (z. B. alle „Tagesschau“-Ausgaben)
-stehen auf <b>einer Karte</b>. Sie zeigt die Ausstrahlung, die gerade läuft, sonst die nächste und sonst die
-letzte.</p>
-</section>
-
-<!-- ============================================================ -->
-<section id="filter">
-<h2>4. Filter und Suche</h2>
+<section id="karten">
+<h2>🃏 Karten</h2>
+<div class="box">
+<p>Wiederholungen eines Films und alle Folgen einer Serie stehen auf <b>einer Karte</b>. Sie zeigt die Ausstrahlung, die gerade läuft, sonst die nächste, sonst die letzte.</p>
 <ul>
-  <li><span class="k">Alle</span> <span class="k">Filme</span> <span class="k">Serien</span> – „Alle“ zeigt jede
-  Sendung (auch Nachrichten, Sport, Talk, Shows, Dokus); „Filme“ und „Serien“ nur Spielfilme bzw. Serien.</li>
-  <li><span class="k">Titel, Sender…</span> – sucht im Titel, im Folgentitel, im Sendernamen, in den Kategorien
-  und bei den Schauspielern. Tipp: mit <span class="k">Ganze Woche</span> kombinieren, z. B. „Tatort“.</li>
+  <li>Die <b>Uhrzeit</b> im Bild ist der Beginn der Sendung.</li>
+  <li><b>„+2 weitere“</b> heisst: läuft im gewählten Zeitraum noch zweimal.</li>
+  <li><b>„nur FL1“</b> oder <b>„nur Zattoo“</b> steht dort, wenn nur einer deiner Anbieter den Sender hat.</li>
+  <li><b>★ 6.4</b> ist die Bewertung aus dem Programmführer, von 1 bis 10. Es gibt sie meist nur für Filme.</li>
+  <li>Der <b>Kreis</b> rechts hakt eine Sendung als gesehen ab. Nochmals tippen macht es rückgängig.</li>
+  <li>Ein <b>blauer Kreis</b> heisst: jetzt schauen. Die Sendung ist gemerkt und verfügbar, oder ihr Replay läuft bald ab.</li>
 </ul>
-<p>Anbieter, Filter und Suche werden <b>nicht</b> gespeichert.</p>
+<p>Ein Tipp auf die Karte zeigt Beschreibung, Besetzung und alle Ausstrahlungen. „Zattoo öffnen“ und „FL1 öffnen“ führen zum Anbieter, nicht direkt zur Sendung.</p>
+</div>
 </section>
-
-<!-- ============================================================ -->
-<section id="kategorien">
-<h2>5. Reihenfolge der Kategorien selbst festlegen</h2>
-<ol>
-  <li>Oben auf <span class="k">⇅ Kategorien</span> tippen.</li>
-  <li>Mit <span class="k">▲</span> eine Kategorie eine Stelle nach oben schieben, mit <span class="k">▼</span> nach unten. Mehrmals tippen, bis sie am gewünschten Platz steht.</li>
-  <li>Auf <span class="k">Fertig</span> tippen – die Liste ordnet sich sofort neu.</li>
-</ol>
+<section id="merkliste">
+<h2>❤️ Merkliste</h2>
+<div class="box">
 <ul>
-  <li><span class="k">Standard wiederherstellen</span> setzt die ursprüngliche Reihenfolge zurück: Thriller, Krimi,
-  Science-Fiction, Action, Drama, Komödie, Nachrichten, Sport, Horror …</li>
-  <li>Die ersten drei Kategorien haben in der Reiter-Leiste einen goldenen Rand.</li>
-  <li>Die Reihenfolge bleibt auf dem Gerät gespeichert (iPhone und Mac je separat).</li>
+  <li>Sendung antippen, dann <b>„Merken“</b>. Bei Serien geht das mit dem Herz für jede Folge einzeln.</li>
+  <li>Mit <b>„+“</b> merkst du dir etwas aus dem Programm, per Foto oder von Hand.</li>
+  <li>Die Merkliste zeigt, wie lange das Replay noch läuft. Kommt eine Wiederholung dazu, verlängert sich die Zeit, sobald die App den Tag geladen hat.</li>
+  <li>Gemerktes verschwindet 60 Tage, nachdem du es abgehakt hast.</li>
 </ul>
-<div class="box note"><b>Anders als bei „Neu im Stream“ und „Streaming Schweiz“:</b> Hier ändert die Reihenfolge
-nur, <b>in welcher Abfolge</b> die Kategorien erscheinen. In welche Kategorie eine Sendung kommt, bleibt durch ihr
-Hauptgenre bestimmt – der Tatort bleibt unter Krimi, auch wenn du Thriller nach oben schiebst.</div>
+</div>
 </section>
-
-<!-- ============================================================ -->
-<section id="detail">
-<h2>6. Detailansicht</h2>
-<p>Eine Karte antippen öffnet die Detailansicht mit grossem Bild, Art der Sendung, Dauer, Jahr und Land,
-Kategorien, Altersfreigabe, Bewertung, vollständiger Beschreibung sowie Regie und Besetzung.</p>
-<p>Darunter stehen <b>alle Ausstrahlungen</b> im gewählten Zeitraum, je mit Tag, Uhrzeit, Sender, Anbieter
-und Status (bei Serien mit Staffel, Folge und Folgentitel).</p>
-<p>Knöpfe: <span class="k">▶ Zattoo öffnen</span>, <span class="k">▶ FL1 öffnen</span> (öffnen die App bzw.
-Webseite des Anbieters, nicht direkt die Sendung), <span class="k">IMDb</span>, <span class="k">🎬 Trailer</span>.
-Schliessen mit <span class="k">✕</span> oder durch Antippen ausserhalb des Fensters.</p>
-</section>
-
-<!-- ============================================================ -->
-<section id="einstellungen">
-<h2>7. Einstellungen und Daten</h2>
-<p>Über <span class="k">⚙︎</span> oben rechts:</p>
-<div class="tbl"><table>
-  <tr><th>Einstellung</th><th>Bedeutung</th></tr>
-  <tr><td><b>Sprachen</b></td><td>Deutsch (Standard, ca. 80 Sender); dazu wählbar Englisch, Französisch, Italienisch. Mehr Sprachen = mehr Daten.</td></tr>
-  <tr><td><b>Teleshopping &amp; Erotik ausblenden</b></td><td>Standardmässig eingeschaltet.</td></tr>
-  <tr><td><b>Vergangene Tage vorladen</b></td><td>Lädt nach dem Start die vergangenen Tage im Hintergrund (ca. 3–4 MB pro Tag). Bei knappem Datenvolumen ausschalten.</td></tr>
-</table></div>
+<section id="mehr">
+<h2>⚙️ Mehr</h2>
+<div class="box">
 <ul>
-  <li>Die Daten kommen aus dem öffentlichen TV-Programmführer von Swisscom; ein Schlüssel ist nicht nötig.</li>
-  <li><b>Vergangene Tage</b> werden nur einmal geladen und dann auf dem Gerät gespeichert – auch nach dem Schliessen
-  der App. Der <b>laufende Tag</b> wird alle 30 Minuten aufgefrischt.</li>
-  <li>Beim allerersten Öffnen dauert es etwas länger; am besten im WLAN.</li>
-  <li><span class="k">↻ Aktualisieren</span> lädt den gewählten Tag (bzw. die Woche) sofort neu.</li>
-  <li>Replay ist bei Zattoo nur in den Abos Premium und Ultimate enthalten; einzelne Sender bieten eventuell kein Replay an.</li>
-  <li>Nach einem Update der App: App einmal ganz schliessen und neu öffnen.</li>
+  <li><b>Anbieter:</b> Du siehst nur Sender, die du bei Zattoo oder FL1 empfängst. Die meisten gibt es bei beiden.</li>
+  <li><b>Lieblingssender</b> kommen unter „Jetzt“ zuerst.</li>
+  <li><b>Sprachen der Sender:</b> Deutsch, Englisch, Französisch und Italienisch. Mehr Sprachen bedeuten mehr Daten.</li>
+  <li><b>Kategorien ordnen:</b> Die Pfeile schieben eine Kategorie nach oben oder unten.</li>
+  <li><b>Darstellung:</b> dunkel, hell oder wie auf dem Gerät.</li>
+  <li><b>Tage vorladen</b> holt die vergangenen Tage im Hintergrund, etwa 3 bis 4 MB pro Tag. Bei knappem Datenvolumen ausschalten.</li>
 </ul>
-<p style="margin-top:30px"><a class="back" href="./">← Zur App</a></p>
+</div>
 </section>
+<section id="daten">
+<h2>🔒 Daten und Replay</h2>
+<div class="box">
+<ul>
+  <li>Einstellungen, Merkliste und Fotos bleiben auf diesem Gerät. iPhone und Mac haben je eine eigene Liste.</li>
+  <li>Die Programmdaten kommen aus dem öffentlichen TV-Programmführer von Swisscom. Du brauchst kein Konto.</li>
+  <li>Vergangene Tage lädt die App nur einmal, den laufenden Tag alle 30 Minuten neu.</li>
+  <li>Replay gibt es in der Regel bis 7 Tage nach Sendeschluss. Bei Zattoo gehört es zu den Abos Premium und Ultimate; einzelne Sender bieten eventuell keines an.</li>
+  <li>Nach einem Update die App einmal ganz schliessen und neu öffnen.</li>
+</ul>
+</div>
+</section>
+<a class="primary" href="index.html">Zur App</a>
 </main>
 </body>
 </html>
