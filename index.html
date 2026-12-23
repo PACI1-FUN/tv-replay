@@ -51,10 +51,22 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance
 [hidden] { display: none !important; }
 .hint { color: var(--muted); font-size: 13.5px; }
 .page { max-width: var(--max); margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--tabbar) + 104px) max(16px, env(safe-area-inset-left, 0px)); }
-.page-head { padding: 0 4px 6px; display: flex; align-items: flex-start; gap: 10px; }
-.page-head > div { flex: 1; min-width: 0; }
+.page-head { padding: 0 4px 6px; }
 .page-head h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .page-head p { color: var(--muted); margin-top: 4px; }
+.page-head .hrow { display: flex; align-items: center; gap: 12px; } .page-head .hrow h1 { flex: 1; min-width: 0; }
+.page-head .app { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.help { flex: none; position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); font: 800 14px var(--font-body); color: var(--text); cursor: pointer; }
+.help::after { content: ""; position: absolute; inset: -4px 0; }
+/* Hilfe als aufklappbare Karten */
+.help-sheet .alert { background: var(--chip); border-left: 6px solid var(--accent); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+.help-sheet .alert h3 { font-size: 17px; margin: 0 0 4px; }
+.help-sheet details { background: var(--chip); border-radius: 16px; padding: 4px 16px; margin: 0 0 12px; }
+.help-sheet summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0; font-weight: 800; cursor: pointer; list-style: none; }
+.help-sheet summary::-webkit-details-marker { display: none; }
+.help-sheet summary::after { content: "Zeigen"; color: var(--muted); font-size: 14px; }
+.help-sheet [open] > summary::after { content: "Zuklappen"; }
+.help-sheet details ul { margin: 0; padding: 0 0 14px 18px; } .help-sheet details li { margin: 0 0 8px; font-size: 15px; } .help-sheet details p { margin: 0 0 10px; font-size: 15px; }
 
 /* Kopfkarte: laufende Sendung */
 .feat { position: relative; display: block; width: 100%; height: 236px; border: 0; padding: 0; border-radius: 24px; overflow: hidden; margin-top: 10px; box-shadow: var(--shadow); text-align: left; color: #fff;
@@ -444,7 +456,7 @@ const store = {
 };
 let settings = Object.assign({ langs: ["de"], hideShop: true, prefetch: true }, store.get(LS_SETTINGS) || {});
 // Wer die App schon vor dem neuen Design eingerichtet hat, startet ohne Einstieg
-const ui = Object.assign({ onboarded: !!(store.get(LS_SETTINGS) || store.get(LS_ORDER)), theme: "dark", sort: "new",
+const ui = Object.assign({ onboarded: !!(store.get(LS_SETTINGS) || store.get(LS_ORDER)), theme: "dark", sort: "new", name: "",
   providers: PLATFORMS.map(p => p.key), favs: [399, 656, 25, 6] }, store.get(LS_UI) || {});
 ui.providers = PLATFORMS.map(p => p.key).filter(k => ui.providers.includes(k));
 if (!ui.providers.length) ui.providers = PLATFORMS.map(p => p.key);
@@ -501,7 +513,7 @@ async function fetchJson(url) {
     } catch (e) { if (attempt === 2) throw e; }
     await new Promise(res => setTimeout(res, 700 * (attempt + 1)));
   }
-  throw new Error("Der Programmführer antwortet nicht – bitte später erneut versuchen.");
+  throw new Error("Der Programmführer antwortet nicht. Versuche es später nochmals.");
 }
 
 async function pool(list, n, fn, onTick) {
@@ -891,7 +903,13 @@ const icon = (n, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="non
 const btn = (label, act, val = "", cls = "secondary", attrs = "") => `<button type="button" class="${cls}" data-action="${act}" data-value="${esc(val)}" ${attrs}>${label}</button>`;
 const chip = (on, act, val, label) => btn(label, act, val, "chip" + (on ? " on" : ""), `aria-pressed="${!!on}"`);
 const seg = (act, opts, cur) => `<div class="seg">${opts.map(([k, l]) => btn(l, act, k, cur === k ? "on" : "", `aria-pressed="${cur === k}"`)).join("")}</div>`;
-const head = (h, p, extra = "") => `<header class="page-head"><div><h1>${h}</h1><p id="range">${p}</p></div>${extra}</header>`;
+const HELP_BTN = btn("Hilfe", "sheet", "help", "help");
+const head = (h, p, extra = "") => `<header class="page-head"><div class="hrow"><h1>${h}</h1>${extra}${HELP_BTN}</div><p id="range">${p}</p></header>`;
+/* Kopf des Startbildschirms, in allen SIMPX-Apps gleich: App-Name, Begrüssung, Datum, rechts die Hilfe */
+function startHead() {
+  const h = new Date().getHours(), hello = h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
+  return `<header class="page-head"><p class="app">TV-Replay</p><div class="hrow"><h1>${hello}${ui.name ? ", " + esc(ui.name) : ""} 📺</h1>${HELP_BTN}</div><p>${fmtDay(Date.now(), true)}</p></header>`;
+}
 const sec = (t, right = "") => `<h2 class="sec"><span>${t}</span>${right}</h2>`;
 const pill = t => `<span class="pill">${t}</span>`;
 const row = (e, tone, t, l, act, val = "") => `<div class="card">${btn(`<span class="tile" style="background:var(--t-${tone})" aria-hidden="true">${e}</span><span class="mid"><span class="title">${t}</span><span class="line">${l}</span></span>${icon("next", "chev")}`, act, val, "card-main")}</div>`;
@@ -995,7 +1013,7 @@ function welcomeHtml() {
   return `<div class="welcome"><div class="copy"><div class="mark">${MARK}SIMPX</div><h1>Wo schaust du fern? 📺</h1>
     <p>Wähle deinen Anbieter. Du siehst nur Sender, die du auch nachschauen kannst.</p>${providerTiles()}
     <p style="margin-top:22px">Deine Lieblingssender kommen zuerst:</p>${senderChips(allSenders)}</div>
-    <div class="foot">${btn("Programm zeigen", "start", "", "primary")}<a class="link" href="hilfe.html">So funktioniert’s</a></div></div>`;
+    <div class="foot">${btn("Programm zeigen", "start", "", "primary")}${btn("Hilfe", "sheet", "help", "link")}</div></div>`;
 }
 
 /* Jetzt */
@@ -1020,9 +1038,8 @@ function expiring() {
 }
 
 function nowHtml() {
-  const now = Date.now(), h = new Date().getHours(), list = listOf(0).filter(a => !isSeen(a));
-  const title = h >= 17 || h < 5 ? "Heute Abend im TV 📺" : "Jetzt im TV 📺";
-  let out = head(title, `${fmtDay(now, true)} · ${esc(providerNames())}`);
+  const now = Date.now(), list = listOf(0).filter(a => !isSeen(a));
+  let out = startHead();
   if (!dayData.get(tvDay(0).key)) {
     out += todayError ? errorHtml(todayError, "retryToday") : loadingHtml("Lade das Programm von heute …");
     const ex = expiring(); return out + (ex.length ? sec("Replay läuft bald ab", pill(ex.length)) + cardList(ex, true) : "");
@@ -1050,7 +1067,7 @@ function heroHtml(g) {
     <span class="live"><i style="width:${Math.round((Date.now() - a.start) / (a.end - a.start) * 100)}%"></i></span></span>`, "open", id, "feat");
 }
 const loadingHtml = (msg, p = 0) => `<div class="status"><div class="em">📡</div><div>${esc(msg)}</div><div class="bar"><i id="progBar" style="width:${p}%"></i></div></div>`;
-const errorHtml = (msg, act) => `<div class="status"><div class="em">🔌</div><h2>Das hat nicht geklappt</h2><p>${esc(msg)}</p>${btn("Erneut versuchen", act, "", "primary")}</div>`;
+const errorHtml = (msg, act) => `<div class="status"><div class="em">🔌</div><h2>Das hat nicht geklappt</h2><p>${esc(msg)}</p>${btn("Nochmals versuchen", act, "", "primary")}</div>`;
 function updateProgress(f) { const b = $("#progBar"); if (b) b.style.width = Math.round(f * 100) + "%"; }
 
 async function ensureToday(force) {
@@ -1156,7 +1173,7 @@ function watchHtml() {
   const own = open.filter(x => st(x) === "own"), gone = open.filter(x => st(x) === "gone");
   const block = (t, xs) => xs.length ? sec(t, pill(xs.length)) + cardList(xs.map(x => x.g)) : "";
   let out = head("Merkliste ❤️", all.length ? `${open.length} offen · ${seen.length} gesehen` : "Was du noch schauen möchtest");
-  if (!all.length) return out + `<div class="status"><div class="em">🍿</div><h2>Noch nichts gemerkt</h2><p>Tippe auf eine Sendung und dann auf „Merken“. Hier siehst du, wie lange das Replay noch läuft.</p>${btn("Im Programm stöbern", "tab", "programm", "primary")}</div>`;
+  if (!all.length) return out + `<div class="status"><div class="em">🍿</div><h2>Noch nichts gemerkt</h2><p>Tippe auf eine Sendung und dann auf «Merken». Hier siehst du, wie lange das Replay noch läuft.</p>${btn("Im Programm stöbern", "tab", "programm", "primary")}</div>`;
   const last = seen.find(x => x.w.saved);
   if (!ready.length && !own.length && last && Date.now() - last.w.seen < 864e5)
     out += `<section class="party">${confetti()}<div><div class="em" aria-hidden="true">🍿</div><h2>Alles geschaut!</h2><p>${soon.length ? `Als Nächstes: ${esc(soon[0].g.rep.title)}, ${esc(whenText(soon[0].g.rep))}` : "Auf deiner Merkliste wartet nichts mehr."}</p></div></section>`;
@@ -1164,17 +1181,17 @@ function watchHtml() {
 }
 
 /* Mehr */
-const THEMES = { dark: "Dunkel", light: "Hell", auto: "Wie auf dem Gerät eingestellt" };
 function moreHtml() {
   const favs = CHANNELS.filter(c => ui.favs.includes(c.id)).map(c => c.name);
   const langs = Object.keys(LANGS).filter(k => settings.langs.includes(k)).map(k => LANGS[k]);
   return head("Mehr", "TV-Replay von SIMPX")
     + sec("Dein Fernsehen") + `<div class="grid">${row("📡", "indigo", "Anbieter", esc(providerNames()), "sheet", "providers")}${row("⭐", "sun", "Lieblingssender", favs.length ? esc(favs.slice(0, 4).join(", ") + (favs.length > 4 ? ` und ${favs.length - 4} weitere` : "")) : "Noch keine gewählt", "sheet", "favs")}
       ${row("🗣️", "mint", "Sprachen der Sender", esc(listNames(langs)), "sheet", "langs")}${row("↕️", "lilac", "Kategorien ordnen", esc(CATEGORY_ORDER.slice(0, 3).join(", ")) + " zuerst", "sheet", "order")}</div>`
-    + sec("Anzeige und Daten") + `<div class="grid">${row("🌗", "gray", "Darstellung", THEMES[ui.theme], "sheet", "theme")}${toggleRow("🛍️", "rose", "Teleshopping ausblenden", "Auch Erotik", "hideShop")}
+    + sec("App") + `<div class="grid">${row("👋", "sun", "Dein Name", ui.name ? esc(ui.name) : "Für die Begrüssung", "sheet", "name")}${toggleRow("🛍️", "rose", "Teleshopping ausblenden", "Auch Erotik", "hideShop")}
       ${toggleRow("⚡", "sun", "Tage vorladen", "Etwa 3 bis 4 MB pro Tag, einmalig", "prefetch")}${row("🔄", "indigo", "Heutiges Programm neu laden", "Sonst automatisch alle 30 Minuten", "reloadToday")}</div>`
-    + sec("Hilfe") + `<div class="grid"><div class="card"><a class="card-main" href="hilfe.html"><span class="tile" style="background:var(--t-mint)" aria-hidden="true">👋</span><span class="mid"><span class="title">So funktioniert’s</span><span class="line">Alle Funktionen kurz erklärt</span></span>${icon("next", "chev")}</a></div></div>
-    <p class="fine">Programmdaten und Bilder: öffentlicher TV-Programmführer von Swisscom (blue TV). Senderauswahl gemäss den Senderlisten von Zattoo (Schweiz) und FL1 TV. Replay ist bei beiden Anbietern in der Regel 7 Tage verfügbar (Zattoo: Abo „Premium“ oder „Ultimate“). Diese App ist inoffiziell und steht in keiner Verbindung zu Zattoo, FL1 oder Swisscom.</p>`;
+    + sec("Hilfe") + `<div class="grid">${row("👋", "mint", "Hilfe", "Alle Funktionen kurz erklärt", "sheet", "help")}</div>
+    <p class="fine">Programmdaten und Bilder: öffentlicher TV-Programmführer von Swisscom (blue TV). Senderauswahl gemäss den Senderlisten von Zattoo (Schweiz) und FL1 TV. Replay ist bei beiden Anbietern in der Regel 7 Tage verfügbar (Zattoo: Abo «Premium» oder «Ultimate»). Diese App ist inoffiziell und steht in keiner Verbindung zu Zattoo, FL1 oder Swisscom.</p>`
+    + sec("Darstellung") + seg("theme", [["light", "☀️ Hell"], ["dark", "🌙 Dunkel"], ["auto", "Wie das Gerät"]], ui.theme);
 }
 
 /* ---------- Bottom-Sheets ---------- */
@@ -1199,6 +1216,13 @@ sheetEl.addEventListener("click", e => { if (e.target === sheetEl) closeSheet();
 sheetEl.addEventListener("close", () => { sheet = null; own = null; sheetEl.innerHTML = ""; });
 
 const SHEETS = {
+  help: () => ["Hilfe", `<div class="help-sheet"><div class="alert"><h3>Inoffizielle App</h3><p>TV-Replay zeigt, was heute läuft und was du von den letzten 7 Tagen noch nachschauen kannst. Geschaut wird bei Zattoo oder FL1.</p></div>
+    <details><summary>📺 Jetzt</summary><p>Oben steht, was gerade läuft. Deine Lieblingssender kommen zuerst, dann Filme, Serien und deine ersten drei Kategorien.</p><ul><li><b>Replay läuft bald ab:</b> gemerkte Sendungen, die in weniger als 2 Tagen verschwinden. Hast du keine, siehst du Vorschläge aus dem Abendprogramm.</li><li><b>Läuft gerade:</b> «Alle» zeigt jeden Sender auf einen Blick.</li><li><b>Kommt heute noch:</b> Tipps für den Abend.</li></ul></details>
+    <details><summary>🗓️ Programm</summary><p>Heute und die 7 Tage davor, eingeteilt in Kategorien.</p><ul><li>Ein <b>Fernsehtag</b> geht von 05:00 bis 05:00 Uhr. Was um 01:30 Uhr läuft, gehört also noch zum Vortag.</li><li>Ein <b>grüner Punkt</b> am Tag heisst: schon geladen, öffnet sofort.</li><li>Ein Tipp auf eine <b>Kategorie</b> springt dorthin. Die Zahl ist die Anzahl Titel.</li><li>Die <b>Suche</b> findet Titel, Folgen, Sender, Kategorien und Schauspieler. Zusammen mit «Ganze Woche» findest du zum Beispiel jeden «Tatort».</li><li>Der Knopf neben der Suche öffnet <b>Filter und Reihenfolge</b>: nur ein Anbieter, «Neueste zuerst» oder «Nach Uhrzeit».</li><li>Der runde Pfeil oben rechts lädt den gewählten Tag neu.</li></ul><p>Die Kategorie richtet sich nach dem Hauptgenre im Programmführer. Der Tatort steht deshalb unter Krimi, auch wenn er zusätzlich als Thriller gilt.</p></details>
+    <details><summary>🃏 Karten</summary><p>Wiederholungen eines Films und alle Folgen einer Serie stehen auf <b>einer Karte</b>. Sie zeigt die Ausstrahlung, die gerade läuft, sonst die nächste, sonst die letzte.</p><ul><li>Die <b>Uhrzeit</b> im Bild ist der Beginn der Sendung.</li><li><b>«+2 weitere»</b> heisst: läuft im gewählten Zeitraum noch zweimal.</li><li><b>«nur FL1»</b> oder <b>«nur Zattoo»</b> steht dort, wenn nur einer deiner Anbieter den Sender hat.</li><li><b>★ 6.4</b> ist die Bewertung aus dem Programmführer, von 1 bis 10. Es gibt sie meist nur für Filme.</li><li>Der <b>Kreis</b> rechts hakt eine Sendung als gesehen ab. Nochmals tippen macht es rückgängig.</li><li>Ein <b>blauer Kreis</b> heisst: jetzt schauen. Die Sendung ist gemerkt und verfügbar, oder ihr Replay läuft bald ab.</li></ul><p>Ein Tipp auf die Karte zeigt Beschreibung, Besetzung und alle Ausstrahlungen. «Zattoo öffnen» und «FL1 öffnen» führen zum Anbieter, nicht direkt zur Sendung.</p></details>
+    <details><summary>❤️ Merkliste</summary><ul><li>Sendung antippen, dann <b>«Merken»</b>. Bei Serien geht das mit dem Herz für jede Folge einzeln.</li><li>Mit <b>«+»</b> merkst du dir etwas aus dem Programm, per Foto oder von Hand.</li><li>Die Merkliste zeigt, wie lange das Replay noch läuft. Kommt eine Wiederholung dazu, verlängert sich die Zeit, sobald die App den Tag geladen hat.</li><li>Gemerktes verschwindet 60 Tage, nachdem du es abgehakt hast.</li></ul></details>
+    <details><summary>⚙️ Mehr</summary><ul><li><b>Anbieter:</b> Du siehst nur Sender, die du bei Zattoo oder FL1 empfängst. Die meisten gibt es bei beiden.</li><li><b>Lieblingssender</b> kommen unter «Jetzt» zuerst.</li><li><b>Sprachen der Sender:</b> Deutsch, Englisch, Französisch und Italienisch. Mehr Sprachen bedeuten mehr Daten.</li><li><b>Kategorien ordnen:</b> Die Pfeile schieben eine Kategorie nach oben oder unten.</li><li><b>Dein Name</b> erscheint nur in der Begrüssung.</li><li><b>Tage vorladen</b> holt die vergangenen Tage im Hintergrund, etwa 3 bis 4 MB pro Tag. Bei knappem Datenvolumen ausschalten.</li><li><b>Darstellung</b> ganz unten: hell, dunkel oder wie das Gerät.</li></ul></details>
+    <details><summary>🔒 Daten und Replay</summary><ul><li>Einstellungen, Merkliste und Fotos bleiben auf diesem Gerät. iPhone und Mac haben je eine eigene Liste.</li><li>Die Programmdaten kommen aus dem öffentlichen TV-Programmführer von Swisscom. Du brauchst kein Konto.</li><li>Vergangene Tage lädt die App nur einmal, den laufenden Tag alle 30 Minuten neu.</li><li>Replay gibt es in der Regel bis 7 Tage nach Sendeschluss. Bei Zattoo gehört es zu den Abos Premium und Ultimate; einzelne Sender bieten eventuell keines an.</li><li>Nach einem Update die App einmal ganz schliessen und neu öffnen.</li></ul></details></div>`],
   detail(id) {
     const { g } = cards.get(id), a = g.rep, w = watch[itemKey(a)], hero = g.photo || imgUrl(g.img, true);
     const meta = [typeLabel(a), a.dur ? a.dur + " Min." : "", a.type === "movie" ? "" : a.year, a.country].filter(Boolean).map(esc).join(" · ");
@@ -1238,14 +1262,14 @@ const SHEETS = {
   },
   filter: () => ["Filter und Reihenfolge", `${ui.providers.length > 1 ? `<h3>Anbieter</h3>${seg("platform", [["all", "Alle"], ...PLATFORMS.filter(p => ui.providers.includes(p.key)).map(p => [p.key, esc(p.label)])], view.platform)}` : ""}
     <h3>Reihenfolge in jeder Kategorie</h3>${seg("sort", [["new", "Neueste zuerst"], ["time", "Nach Uhrzeit"]], ui.sort)}
-    <p class="hint" style="margin-top:8px">„Neueste zuerst“ richtet sich nach Erscheinungsjahr oder Datum der Folge.</p>
+    <p class="hint" style="margin-top:8px">«Neueste zuerst» richtet sich nach Erscheinungsjahr oder Datum der Folge.</p>
     <div class="stack">${btn("Kategorien ordnen", "sheet", "order")}${btn("Fertig", "closeSheet", "", "primary")}</div>`],
   providers: () => ["Wo schaust du fern?", providerTiles() + `<div class="stack">${btn("Fertig", "closeSheet", "", "primary")}</div>`],
-  favs: () => ["Lieblingssender", `<p class="hint" style="margin-bottom:12px">Sie kommen unter „Jetzt“ zuerst.</p>${senderChips(true)}<div class="stack">${btn("Fertig", "closeSheet", "", "primary")}</div>`],
+  favs: () => ["Lieblingssender", `<p class="hint" style="margin-bottom:12px">Sie kommen unter «Jetzt» zuerst.</p>${senderChips(true)}<div class="stack">${btn("Fertig", "closeSheet", "", "primary")}</div>`],
   langs: () => ["Sprachen der Sender", `<div class="chips">${Object.entries(LANGS).map(([k, v]) => chip(langDraft.includes(k), "lang", k, `${v} <b>${CHANNELS.filter(c => c.lang === k).length} Sender</b>`)).join("")}</div>
     <p class="hint" style="margin-top:12px">Mehr Sprachen bedeuten mehr Daten. Nach einer Änderung lädt die App die Tage neu.</p><div class="stack">${btn("Speichern", "langSave", "", "primary", langDraft.length ? "" : "disabled")}</div>`],
-  theme: () => ["Darstellung", seg("theme", [["dark", "Dunkel"], ["light", "Hell"], ["auto", "Automatisch"]], ui.theme)],
-  order: moved => ["Kategorien ordnen", `<p class="hint" style="margin-bottom:12px">In dieser Reihenfolge erscheinen sie im Programm. Die ersten drei haben auch unter „Jetzt“ Vorrang.</p>
+  name: () => ["Wie heisst du?", `<div class="field"><input id="nameIn" type="text" maxlength="30" aria-label="Dein Name" autocomplete="given-name" value="${esc(ui.name)}"></div><p class="hint" style="margin-top:8px">Nur für die Begrüssung, bleibt auf diesem Gerät.</p><div class="stack">${btn("Speichern", "nameSave", "", "primary")}</div>`],
+  order: moved => ["Kategorien ordnen", `<p class="hint" style="margin-bottom:12px">In dieser Reihenfolge erscheinen sie im Programm. Die ersten drei haben auch unter «Jetzt» Vorrang.</p>
     <ol class="rows">${CATEGORY_ORDER.map((c, i) => `<li class="${c === moved ? "moved" : ""}"><span class="num">${i + 1}.</span><div><b>${CAT_EMOJI[c]} ${esc(c)}</b></div>
       ${btn(icon("up"), "move", `${c}|-1`, "round", `aria-label="${esc(c)} nach oben" ${i ? "" : "disabled"}`)}${btn(icon("down"), "move", `${c}|1`, "round", `aria-label="${esc(c)} nach unten" ${i < CATEGORY_ORDER.length - 1 ? "" : "disabled"}`)}</li>`).join("")}</ol>
     <div class="stack">${btn("Fertig", "closeSheet", "", "primary")}${btn("Standard wiederherstellen", "orderReset", "", "link")}</div>`],
@@ -1335,7 +1359,8 @@ const ACTIONS = {
     if (changed) { dayData.clear(); airings = []; ensureToday(); }
     render();
   },
-  theme(v) { ui.theme = v; saveUi(); applyTheme(); render(); drawSheet(); },
+  theme(v) { ui.theme = v; saveUi(); applyTheme(); render(); },
+  nameSave() { ui.name = $("#nameIn").value.trim(); saveUi(); closeSheet(); render(); },
   move(v) {
     const [c, d] = v.split("|"), i = CATEGORY_ORDER.indexOf(c), j = i + Number(d);
     if (j < 0 || j >= CATEGORY_ORDER.length) return;

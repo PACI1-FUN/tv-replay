@@ -8,7 +8,7 @@ Was jetzt läuft, was heute noch kommt und welches Replay bald verschwindet. Fü
 ## Aufbau
 
 - `index.html`: Senderliste, Laden der Daten und Oberfläche, ohne Build-Schritt
-- `hilfe.html`: Anleitung
+- Die Anleitung steht in der App unter «Hilfe»
 - `fonts/`: Fredoka und Nunito (SIL Open Font License), `assets/`: App-Icon
 - Design: `.claude/skills/simpx-ui-app/`, App-Farbe Indigo #3F5BD9
 
