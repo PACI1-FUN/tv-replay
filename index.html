@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
-/* SIMPX-Design: App-Farbe nur für aktiven Tab, „+“ und Fälliges. Tokens siehe .claude/skills/simpx-ui-app */
+/* DAYEZO-Design: App-Farbe nur für aktiven Tab, „+“ und Fälliges. Tokens siehe .claude/skills/dayezo-ui-app */
 @font-face { font-family: Fredoka; src: url(fonts/fredoka-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: Nunito; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: Nunito; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); font-weight: 700 800; font-display: swap; }
@@ -905,7 +905,7 @@ const chip = (on, act, val, label) => btn(label, act, val, "chip" + (on ? " on" 
 const seg = (act, opts, cur) => `<div class="seg">${opts.map(([k, l]) => btn(l, act, k, cur === k ? "on" : "", `aria-pressed="${cur === k}"`)).join("")}</div>`;
 const HELP_BTN = btn("Hilfe", "sheet", "help", "help");
 const head = (h, p, extra = "") => `<header class="page-head"><div class="hrow"><h1>${h}</h1>${extra}${HELP_BTN}</div><p id="range">${p}</p></header>`;
-/* Kopf des Startbildschirms, in allen SIMPX-Apps gleich: App-Name, Begrüssung, Datum, rechts die Hilfe */
+/* Kopf des Startbildschirms, in allen DAYEZO-Apps gleich: App-Name, Begrüssung, Datum, rechts die Hilfe */
 function startHead() {
   const h = new Date().getHours(), hello = h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
   return `<header class="page-head"><p class="app">TV-Replay</p><div class="hrow"><h1>${hello}${ui.name ? ", " + esc(ui.name) : ""} 📺</h1>${HELP_BTN}</div><p>${fmtDay(Date.now(), true)}</p></header>`;
@@ -1010,7 +1010,7 @@ function senderChips(all) {
   return `<div class="chips">${shown.map(c => chip(ui.favs.includes(c.id), "fav", c.id, esc(c.name) + (ui.favs.includes(c.id) ? " ✓" : ""))).join("")}${shown.length < list.length ? btn(`+ ${list.length - shown.length}`, "allSenders", "", "chip", 'aria-label="Alle Sender zeigen"') : ""}</div>`;
 }
 function welcomeHtml() {
-  return `<div class="welcome"><div class="copy"><div class="mark">${MARK}SIMPX</div><h1>Wo schaust du fern? 📺</h1>
+  return `<div class="welcome"><div class="copy"><div class="mark">${MARK}DAYEZO</div><h1>Wo schaust du fern? 📺</h1>
     <p>Wähle deinen Anbieter. Du siehst nur Sender, die du auch nachschauen kannst.</p>${providerTiles()}
     <p style="margin-top:22px">Deine Lieblingssender kommen zuerst:</p>${senderChips(allSenders)}</div>
     <div class="foot">${btn("Programm zeigen", "start", "", "primary")}${btn("Hilfe", "sheet", "help", "link")}</div></div>`;
@@ -1184,7 +1184,7 @@ function watchHtml() {
 function moreHtml() {
   const favs = CHANNELS.filter(c => ui.favs.includes(c.id)).map(c => c.name);
   const langs = Object.keys(LANGS).filter(k => settings.langs.includes(k)).map(k => LANGS[k]);
-  return head("Mehr", "TV-Replay von SIMPX")
+  return head("Mehr", "DAYEZO TV-Replay")
     + sec("Dein Fernsehen") + `<div class="grid">${row("📡", "indigo", "Anbieter", esc(providerNames()), "sheet", "providers")}${row("⭐", "sun", "Lieblingssender", favs.length ? esc(favs.slice(0, 4).join(", ") + (favs.length > 4 ? ` und ${favs.length - 4} weitere` : "")) : "Noch keine gewählt", "sheet", "favs")}
       ${row("🗣️", "mint", "Sprachen der Sender", esc(listNames(langs)), "sheet", "langs")}${row("↕️", "lilac", "Kategorien ordnen", esc(CATEGORY_ORDER.slice(0, 3).join(", ")) + " zuerst", "sheet", "order")}</div>`
     + sec("App") + `<div class="grid">${row("👋", "sun", "Dein Name", ui.name ? esc(ui.name) : "Für die Begrüssung", "sheet", "name")}${toggleRow("🛍️", "rose", "Teleshopping ausblenden", "Auch Erotik", "hideShop")}
@@ -1403,7 +1403,7 @@ function applyTheme() {
 darkMq.addEventListener("change", applyTheme);
 if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
   const el = document.createElement("div"); el.className = "splash"; el.setAttribute("aria-hidden", "true");
-  el.innerHTML = MARK.replace('width="22" height="22"', 'width="84" height="84"') + "SIMPX<small>Dein Alltag. Einfach gelöst.</small>";
+  el.innerHTML = MARK.replace('width="22" height="22"', 'width="84" height="84"') + "DAYEZO<small>Dein Alltag. Einfach gelöst.</small>";
   document.body.appendChild(el); setTimeout(() => el.remove(), 1100);
 }
 
