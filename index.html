@@ -99,12 +99,7 @@ button.pill { min-height: 36px; margin: -8px 0; border-radius: 12px; padding: 3p
 .title, .line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .title { font-size: 16.5px; line-height: 1.25; font-weight: 800; letter-spacing: -.005em; }
 .line { font-size: 14px; line-height: 1.35; color: var(--muted); margin-top: 2px; }
-.check { width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid var(--ring); background: none; flex: none; display: grid; place-items: center; color: transparent; padding: 0; transition: background .15s, transform .15s; }
-.check:active { transform: scale(.92); }
-.check svg { width: 20px; height: 20px; }
 .is-due .line { color: var(--accent-text); font-weight: 800; }
-.is-due .check { border: 3px solid var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent); }
-.is-done .check { background: var(--done); border-color: var(--done); color: #fff; }
 .is-done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
 .is-done .tile, .is-gone .tile { filter: grayscale(.6); opacity: .7; }
 .is-gone .title { color: var(--muted); }
@@ -175,6 +170,8 @@ input::placeholder { color: var(--muted); font-weight: 600; opacity: 1; }
 .prov { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pv { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 12px; border: 2.5px solid transparent; display: flex; gap: 12px; align-items: center; text-align: left; min-width: 0; }
 .pv.on { border-color: var(--text); } .sheet .pv { background: var(--chip); box-shadow: none; }
+.pv.genre { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; } .pv.genre > span:first-child { font-size: 28px; line-height: 1.15; }
+.chip.prv { padding-right: 10px; } .chip.prv svg { width: 15px; height: 15px; color: var(--muted); }
 .pv .lg { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 14px; flex: none; }
 .pv b { display: block; font-weight: 800; line-height: 1.15; } .pv small { color: var(--muted); font-size: 12.5px; }
 
@@ -220,16 +217,15 @@ input::placeholder { color: var(--muted); font-weight: 600; opacity: 1; }
 .splash { position: fixed; inset: 0; z-index: 100; background: #121315; color: #F2F3F5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font: 600 38px var(--font-head); pointer-events: none; animation: bye .3s .7s ease-out forwards; }
 .splash small { font: 700 16px var(--font-body); color: #9AA0A8; }
 @keyframes bye { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .sheet[open], .splash, .rows li.moved { animation: none !important; } .bar i, .check, .switch::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sheet[open], .splash, .rows li.moved { animation: none !important; } .bar i, .switch::after { transition: none; } }
 </style>
 </head>
 <body>
 <main id="app"></main>
-<button type="button" class="fab" id="fab" data-action="sheet" data-value="add" aria-label="Sendung merken" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button type="button" class="fab" id="fab" data-action="sheet" data-value="add" aria-label="Persönliche Suche" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav class="tabbar" id="tabbar" aria-label="Bereiche" hidden><div></div></nav>
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<input type="file" id="photoIn" accept="image/*" hidden>
 
 <script>
 "use strict";
@@ -445,7 +441,7 @@ const LS_SETTINGS = "tvr:settings";
 const LS_ORDER = "tvr:catorder";
 const LS_UI = "tvr:ui";            // Anbieter, Lieblingssender, Darstellung, Sortierung
 const LS_WATCH = "tvr:watch";      // Merkliste und Gesehenes
-const CACHE_VERSION = "v4";        // bei Änderungen an der Einteilung erhöhen → Zwischenspeicher wird neu aufgebaut
+const CACHE_VERSION = "v5";        // bei Änderungen an der Einteilung erhöhen → Zwischenspeicher wird neu aufgebaut
 
 /* ---------- Zustand ---------- */
 const store = {
@@ -474,7 +470,8 @@ function loadOrder() {
 let CATEGORY_ORDER = loadOrder();
 const isPrio = cat => CATEGORY_ORDER.indexOf(cat) < 3;   // die ersten drei werden hervorgehoben
 
-const view = { day: 0, platform: "all", type: "all", q: "" };   // day: 0 = heute … 7, "week" = alle
+const view = { day: 0, platform: "all", type: "all", q: "", genre: "", person: "" };   // day: 0 = heute … 7, "week" = alle; genre/person: persönliche Suche über „+“
+const resetView = () => Object.assign(view, { platform: "all", type: "all", q: "", genre: "", person: "" });
 let loadToken = 0;
 
 const $ = s => document.querySelector(s);
@@ -704,7 +701,7 @@ function toAiring(b, chId) {
     season: s.Season || null, episode: s.Episode || null,
     group: type !== "movie" && s.GlobalSeriesIdentifier ? "s" + s.GlobalSeriesIdentifier : "p" + (b.RootIdentifier || d.Title),
     genres: [...new Set(cats)],
-    directors: fiction ? people("Director", 2) : [], actors: fiction ? people("Actor", 5) : [],
+    directors: fiction ? people("Director", 2) : [], actors: fiction ? people("Actor", 25) : [],
   };
 }
 
@@ -746,6 +743,64 @@ async function load(force = false) {
   } catch (e) {
     if (current()) $("#content").innerHTML = errorHtml("Der Programmführer ist gerade nicht erreichbar. Prüfe deine Internetverbindung.", "reload");
   }
+}
+
+/* ---------- Persönliche Suche („+“) ---------- */
+// Gesucht wird heute und in den letzten 7 Tagen. Fehlende Tage werden beim Öffnen geladen; der eingetippte Name verlässt das Gerät nicht.
+const fold = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/-/g, " ").toLowerCase();
+const weekState = { busy: false, error: false, done: 0 };
+let actorQ = "", people = [];
+const weekAirings = () => Array.from({ length: REPLAY_DAYS + 1 }, (_, i) => listOf(i)).flat();
+async function loadWeek() {
+  indexPeople(); drawFind();
+  if (weekState.busy) return;
+  Object.assign(weekState, { busy: true, error: false, done: 0 });
+  drawFind();
+  await pool(Array.from({ length: REPLAY_DAYS + 1 }, (_, i) => tvDay(i)), 2, async d => {
+    try { await loadDay(d); } catch { weekState.error = true; }
+    weekState.done++; indexPeople(); drawFind();
+  });
+  weekState.busy = false; drawFind();
+}
+// Person → Titel (jede Serie zählt einmal). Als Vorschlag ohne Animation, dort sind es Synchronstimmen.
+function indexPeople() {
+  if (sheet?.name !== "actor") return;
+  const by = new Map();
+  for (const a of weekAirings()) for (const n of a.actors) {
+    let p = by.get(n);
+    if (!p) by.set(n, p = { n, key: " " + fold(n), titles: new Map(), real: 0 });
+    if (!p.titles.has(a.group)) { p.titles.set(a.group, a.title); if (a.category !== "Animation") p.real++; }
+  }
+  people = [...by.values()].sort((a, b) => b.titles.size - a.titles.size || a.n.localeCompare(b.n, "de"));
+}
+const weekLoading = () => weekState.busy ? `<div class="hint" style="margin:12px 4px">Programm der letzten 7 Tage wird geladen …<div class="bar" style="margin-top:8px"><i style="width:${Math.round(weekState.done / (REPLAY_DAYS + 1) * 100)}%"></i></div></div>`
+  : weekState.error ? `<p class="hint" style="margin:12px 4px">Einzelne Tage liessen sich nicht laden.</p>${btn("Nochmals versuchen", "weekRetry")}` : "";
+function actorsHtml() {
+  const q = fold(actorQ.trim()), hits = q ? people.filter(p => p.key.includes(" " + q)) : people.filter(p => p.real).sort((a, b) => b.real - a.real);
+  const list = hits.slice(0, 15).map(p => row("🎭", "lilac", esc(p.n), esc(`${p.titles.size} Titel: ${[...p.titles.values()].join(", ")}`), "person", p.n)).join("");
+  return weekLoading() + (list ? `<h3>${q ? "Treffer" : "Oft dabei"}</h3><div class="stack" style="margin-top:0">${list}</div>${q && hits.length > 15 ? `<p class="hint" style="margin:10px 4px 0">${hits.length - 15} weitere. Tippe mehr vom Namen ein.</p>` : ""}`
+      : q && !weekState.busy ? `<p style="margin:14px 4px 0">Niemand mit diesem Namen im Programm gefunden.</p>` : "")
+    + (weekState.busy ? "" : `<p class="hint" style="margin:14px 4px 0">Gesucht wird in Filmen und Serien von heute und den letzten 7 Tagen. Nicht zu jeder Sendung ist die Besetzung bekannt.</p>`);
+}
+function genresHtml() {
+  const by = new Map(CATEGORY_ORDER.map(c => [c, new Set()]));
+  for (const a of weekAirings()) by.get(a.category)?.add(a.group);
+  const tiles = [...by].filter(([, s]) => s.size);
+  return weekLoading() + (tiles.length ? `<div class="prov">${tiles.map(([g, s]) => btn(`<span aria-hidden="true">${CAT_EMOJI[g]}</span><span><b>${esc(g)}</b><small>${s.size} Titel</small></span>`, "pickGenre", g, "pv genre")).join("")}</div>`
+    : weekState.busy ? "" : "<p>Zurzeit gibt es keine Sendungen.</p>");
+}
+function drawFind() {
+  if (sheet?.name === "actor") $("#actorList").innerHTML = actorsHtml();
+  if (sheet?.name === "pickGenre") $("#genreList").innerHTML = genresHtml();
+}
+// Ergebnis unter „Programm“ zeigen, über die ganze Woche
+function showPick(pick) {
+  resetView(); Object.assign(view, pick, { day: "week" }); programScroll = 0;
+  closeSheet(); openProgram();
+}
+function openProgram() {
+  if (tab !== "programm") return go("programm");
+  $("#search").value = view.q; window.scrollTo(0, 0); load();
 }
 
 /* ---------- Merkliste und Gesehenes ---------- */
@@ -846,6 +901,7 @@ function filteredAirings() {
     const ch = channelById.get(a.ch);
     if (view.platform !== "all" && !ch.on.includes(view.platform)) return false;
     if (view.type !== "all" && a.type !== view.type) return false;
+    if (view.genre && a.category !== view.genre || view.person && !a.actors.includes(view.person)) return false;
     if (q && !(a.title + " " + a.sub + " " + ch.name + " " + a.genres.join(" ") + " " + a.actors.join(" ")).toLowerCase().includes(q)) return false;
     return true;
   });
@@ -939,7 +995,7 @@ function typeLabel(a) {
 }
 function scoreClass(v) { return v >= 7 ? "g" : v >= 5.5 ? "m" : "b"; }
 
-// Jede gezeichnete Karte ist hier hinterlegt, damit Antippen und Abhaken die Sendung wiederfinden
+// Jede gezeichnete Karte ist hier hinterlegt, damit Antippen die Sendung wiederfindet
 const cards = new Map();
 const cardId = (g, due) => `${g.key}@${g.rep.id}${due ? "!" : ""}`;
 function cardHtml(g, due = false) {
@@ -963,7 +1019,6 @@ function cardHtml(g, due = false) {
   const img = g.photo || imgUrl(g.img);
   return `<article class="card ${seen ? "is-done" : isDue ? "is-due" : st === "gone" ? "is-gone" : ""}" data-card="${esc(id)}">
     ${btn(`<span class="tile" style="background:radial-gradient(circle at 70% 25%,${pal[0]},${pal[1]} 75%)">${CAT_EMOJI[a.category] || "📺"}${img ? `<img loading="lazy" src="${esc(img)}" alt="" onerror="this.remove()">` : ""}${a.start ? `<span class="time">${fmtTime(a.start)}</span>` : ""}</span><span class="mid"><span class="title">${esc(a.title)}</span><span class="line">${esc(line)}</span></span>`, "open", id, "card-main")}
-    ${btn(icon("check"), "seen", id, "check", `aria-pressed="${seen}" aria-label="${esc(a.title)} als gesehen markieren"`)}
   </article>`;
 }
 const cardList = (gs, due) => `<div class="grid">${gs.map(g => cardHtml(g, due)).join("")}</div>`;
@@ -1085,12 +1140,15 @@ async function ensureToday(force) {
 function programShell() {
   return `<div class="page">${head("Programm 🗓️", `Replay ${REPLAY_DAYS} Tage zurück`, btn(icon("reload"), "reload", "", "round", 'aria-label="Neu laden"'))}
     <div class="tools"><input id="search" type="search" placeholder="Titel, Sender, Person" aria-label="Suche" autocomplete="off" value="${esc(view.q)}">${btn(icon("filter"), "sheet", "filter", "round", 'id="filterBtn" aria-label="Filter und Reihenfolge"')}</div>
-    <div id="typeSeg"></div>
+    <div id="pickBox"></div><div id="typeSeg"></div>
     <div class="sticky"><nav class="chips scroll" id="dayNav" aria-label="Tage"></nav><nav class="chips scroll" id="catNav" aria-label="Kategorien"></nav></div>
     <div id="content"></div></div>`;
 }
 function renderProgramHead() {
   $("#typeSeg").innerHTML = seg("type", [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]], view.type);
+  const pick = view.genre ? `${CAT_EMOJI[view.genre]} ${esc(view.genre)}` : view.person ? `🎭 ${esc(view.person)}` : "";
+  $("#pickBox").innerHTML = pick ? `<div class="chips" style="margin:0 0 10px">${btn(pick + icon("x"), "pickOff", "", "chip prv", `aria-label="Auswahl ${esc(view.genre || view.person)} aufheben"`)}</div>` : "";
+  $("#catNav").hidden = !!pick;
   $("#filterBtn").classList.toggle("dot", view.platform !== "all");
   $("#dayNav").innerHTML = Array.from({ length: REPLAY_DAYS + 1 }, (_, i) => REPLAY_DAYS - i).map(i =>
     btn(esc(dayLabel(i)), "day", i, "chip" + (view.day === i ? " on" : ""), `data-day="${i}" aria-pressed="${view.day === i}"`)).join("")
@@ -1105,7 +1163,7 @@ function renderProgram() {
   cards.clear();
   const groups = buildGroups(filteredAirings());
   const byCat = new Map(CATEGORY_ORDER.map(c => [c, []]));
-  for (const g of groups) (byCat.get(g.rep.category) || byCat.get("Sonstige")).push(g);
+  if (!view.person) for (const g of groups) (byCat.get(g.rep.category) || byCat.get("Sonstige")).push(g);
 
   const nav = [], html = [];
   for (const [cat, arr] of byCat) {
@@ -1115,12 +1173,13 @@ function renderProgram() {
     nav.push(`<a class="chip" href="#${id}" data-cat="${id}">${CAT_EMOJI[cat]} ${esc(cat)} <b>${arr.length}</b></a>`);
     html.push(`<section class="cat" id="${id}">${sec(`${CAT_EMOJI[cat]} ${esc(cat)}`, pill(arr.length))}${ui.sort === "time" ? slotLists(arr) : cardList(arr)}</section>`);
   }
+  if (view.person && groups.length) html.push(`<section>${sec("Mit " + esc(view.person), pill(groups.length))}${(groups.sort(sorter), ui.sort === "time") ? slotLists(groups) : cardList(groups)}</section>`);   // eine Liste, kein Titel doppelt
   $("#catNav").innerHTML = nav.join("");
   const day = view.day === "week" ? "Letzte 7 Tage und heute" : fmtDay(tvDay(view.day).start, true);
   const count = t => groups.filter(g => g.rep.type === t).length;
   $("#range").textContent = groups.length ? `${day} · ${groups.length} Titel (${count("movie")} Filme, ${count("tv")} Serien)` : day;
   if (!html.length) {
-    const filtered = view.q || view.type !== "all" || view.platform !== "all";
+    const filtered = view.q || view.genre || view.person || view.type !== "all" || view.platform !== "all";
     $("#content").innerHTML = `<div class="status"><div class="em">🔎</div><h2>Nichts gefunden</h2><p>${filtered ? "Mit dieser Auswahl gibt es keine Sendung." : "Für diesen Tag gibt es keine Sendungen."}</p>
       ${filtered && view.day !== "week" ? btn("In der ganzen Woche suchen", "day", "week", "primary") : ""}${filtered ? btn("Auswahl zurücksetzen", "resetFilter") : ""}</div>`;
     return;
@@ -1173,7 +1232,7 @@ function watchHtml() {
   const own = open.filter(x => st(x) === "own"), gone = open.filter(x => st(x) === "gone");
   const block = (t, xs) => xs.length ? sec(t, pill(xs.length)) + cardList(xs.map(x => x.g)) : "";
   let out = head("Merkliste ❤️", all.length ? `${open.length} offen · ${seen.length} gesehen` : "Was du noch schauen möchtest");
-  if (!all.length) return out + `<div class="status"><div class="em">🍿</div><h2>Noch nichts gemerkt</h2><p>Tippe auf eine Sendung und dann auf «Merken». Hier siehst du, wie lange das Replay noch läuft.</p>${btn("Im Programm stöbern", "tab", "programm", "primary")}</div>`;
+  if (!all.length) return out + `<div class="status"><div class="em">🍿</div><h2>Noch nichts gemerkt</h2><p>Tippe auf eine Sendung und dann auf «Merken». Mit «+» suchst du nach Genre, Schauspieler oder Titel.</p>${btn("Im Programm stöbern", "tab", "programm", "primary")}</div>`;
   const last = seen.find(x => x.w.saved);
   if (!ready.length && !own.length && last && Date.now() - last.w.seen < 864e5)
     out += `<section class="party">${confetti()}<div><div class="em" aria-hidden="true">🍿</div><h2>Alles geschaut!</h2><p>${soon.length ? `Als Nächstes: ${esc(soon[0].g.rep.title)}, ${esc(whenText(soon[0].g.rep))}` : "Auf deiner Merkliste wartet nichts mehr."}</p></div></section>`;
@@ -1196,7 +1255,7 @@ function moreHtml() {
 
 /* ---------- Bottom-Sheets ---------- */
 const sheetEl = $("#sheet");
-let sheet = null, langDraft = [], own = null;
+let sheet = null, langDraft = [];
 function openSheet(name, arg = "") {
   sheet = { name, arg };
   if (name === "langs") langDraft = [...settings.langs];
@@ -1213,16 +1272,17 @@ function drawSheet() {
   if (key) [...sheetEl.querySelectorAll("[data-action]")].find(e => e.dataset.action === key[0] && e.dataset.value === key[1] && !e.disabled)?.focus({ preventScroll: true });
 }
 sheetEl.addEventListener("click", e => { if (e.target === sheetEl) closeSheet(); });
-sheetEl.addEventListener("close", () => { sheet = null; own = null; sheetEl.innerHTML = ""; });
+sheetEl.addEventListener("close", () => { sheet = null; sheetEl.innerHTML = ""; });
 
 const SHEETS = {
   help: () => ["Hilfe", `<div class="help-sheet"><div class="alert"><h3>Inoffizielle App</h3><p>TV-Replay zeigt, was heute läuft und was du von den letzten 7 Tagen noch nachschauen kannst. Geschaut wird bei Zattoo oder FL1.</p></div>
     <details><summary>📺 Jetzt</summary><p>Oben steht, was gerade läuft. Deine Lieblingssender kommen zuerst, dann Filme, Serien und deine ersten drei Kategorien.</p><ul><li><b>Replay läuft bald ab:</b> gemerkte Sendungen, die in weniger als 2 Tagen verschwinden. Hast du keine, siehst du Vorschläge aus dem Abendprogramm.</li><li><b>Läuft gerade:</b> «Alle» zeigt jeden Sender auf einen Blick.</li><li><b>Kommt heute noch:</b> Tipps für den Abend.</li></ul></details>
     <details><summary>🗓️ Programm</summary><p>Heute und die 7 Tage davor, eingeteilt in Kategorien.</p><ul><li>Ein <b>Fernsehtag</b> geht von 05:00 bis 05:00 Uhr. Was um 01:30 Uhr läuft, gehört also noch zum Vortag.</li><li>Ein <b>grüner Punkt</b> am Tag heisst: schon geladen, öffnet sofort.</li><li>Ein Tipp auf eine <b>Kategorie</b> springt dorthin. Die Zahl ist die Anzahl Titel.</li><li>Die <b>Suche</b> findet Titel, Folgen, Sender, Kategorien und Schauspieler. Zusammen mit «Ganze Woche» findest du zum Beispiel jeden «Tatort».</li><li>Der Knopf neben der Suche öffnet <b>Filter und Reihenfolge</b>: nur ein Anbieter, «Neueste zuerst» oder «Nach Uhrzeit».</li><li>Der runde Pfeil oben rechts lädt den gewählten Tag neu.</li></ul><p>Die Kategorie richtet sich nach dem Hauptgenre im Programmführer. Der Tatort steht deshalb unter Krimi, auch wenn er zusätzlich als Thriller gilt.</p></details>
-    <details><summary>🃏 Karten</summary><p>Wiederholungen eines Films und alle Folgen einer Serie stehen auf <b>einer Karte</b>. Sie zeigt die Ausstrahlung, die gerade läuft, sonst die nächste, sonst die letzte.</p><ul><li>Die <b>Uhrzeit</b> im Bild ist der Beginn der Sendung.</li><li><b>«+2 weitere»</b> heisst: läuft im gewählten Zeitraum noch zweimal.</li><li><b>«nur FL1»</b> oder <b>«nur Zattoo»</b> steht dort, wenn nur einer deiner Anbieter den Sender hat.</li><li><b>★ 6.4</b> ist die Bewertung aus dem Programmführer, von 1 bis 10. Es gibt sie meist nur für Filme.</li><li>Der <b>Kreis</b> rechts hakt eine Sendung als gesehen ab. Nochmals tippen macht es rückgängig.</li><li>Ein <b>blauer Kreis</b> heisst: jetzt schauen. Die Sendung ist gemerkt und verfügbar, oder ihr Replay läuft bald ab.</li></ul><p>Ein Tipp auf die Karte zeigt Beschreibung, Besetzung und alle Ausstrahlungen. «Zattoo öffnen» und «FL1 öffnen» führen zum Anbieter, nicht direkt zur Sendung.</p></details>
-    <details><summary>❤️ Merkliste</summary><ul><li>Sendung antippen, dann <b>«Merken»</b>. Bei Serien geht das mit dem Herz für jede Folge einzeln.</li><li>Mit <b>«+»</b> merkst du dir etwas aus dem Programm, per Foto oder von Hand.</li><li>Die Merkliste zeigt, wie lange das Replay noch läuft. Kommt eine Wiederholung dazu, verlängert sich die Zeit, sobald die App den Tag geladen hat.</li><li>Gemerktes verschwindet 60 Tage, nachdem du es abgehakt hast.</li></ul></details>
+    <details><summary>➕ Persönliche Suche</summary><ul><li>Das blaue <b>«+»</b> öffnet deine persönliche Suche: nach <b>Genre</b>, <b>Schauspieler</b> oder <b>Titel</b>.</li><li>Gesucht wird heute und in den letzten 7 Tagen. Mit den Tagen oben grenzt du das Ergebnis ein.</li><li>«Schauspieler» findet Personen in Filmen und Serien. Nicht zu jeder Sendung ist die Besetzung bekannt.</li><li>Sind noch nicht alle Tage geladen, dauert das erste Mal etwas.</li><li>Das <b>✕</b> neben der Auswahl zeigt wieder alles von heute.</li></ul></details>
+    <details><summary>🃏 Karten</summary><p>Wiederholungen eines Films und alle Folgen einer Serie stehen auf <b>einer Karte</b>. Sie zeigt die Ausstrahlung, die gerade läuft, sonst die nächste, sonst die letzte.</p><ul><li>Die <b>Uhrzeit</b> im Bild ist der Beginn der Sendung.</li><li><b>«+2 weitere»</b> heisst: läuft im gewählten Zeitraum noch zweimal.</li><li><b>«nur FL1»</b> oder <b>«nur Zattoo»</b> steht dort, wenn nur einer deiner Anbieter den Sender hat.</li><li><b>★ 6.4</b> ist die Bewertung aus dem Programmführer, von 1 bis 10. Es gibt sie meist nur für Filme.</li><li><b>Blaue Schrift</b> heisst: jetzt schauen. Die Sendung ist gemerkt und verfügbar, oder ihr Replay läuft bald ab.</li></ul><p>Ein Tipp auf die Karte zeigt Beschreibung, Besetzung und alle Ausstrahlungen. Dort kannst du sie auch merken oder als gesehen markieren. «Zattoo öffnen» und «FL1 öffnen» führen zum Anbieter, nicht direkt zur Sendung.</p></details>
+    <details><summary>❤️ Merkliste</summary><ul><li>Sendung antippen, dann <b>«Merken»</b>. Bei Serien geht das mit dem Herz für jede Folge einzeln.</li><li>Hast du etwas geschaut, tippe die Sendung an und dann auf <b>«Gesehen»</b>. Nochmals tippen macht es rückgängig.</li><li>Die Merkliste zeigt, wie lange das Replay noch läuft. Kommt eine Wiederholung dazu, verlängert sich die Zeit, sobald die App den Tag geladen hat.</li><li>Gemerktes verschwindet 60 Tage, nachdem du es als gesehen markiert hast.</li></ul></details>
     <details><summary>⚙️ Mehr</summary><ul><li><b>Anbieter:</b> Du siehst nur Sender, die du bei Zattoo oder FL1 empfängst. Die meisten gibt es bei beiden.</li><li><b>Lieblingssender</b> kommen unter «Jetzt» zuerst.</li><li><b>Sprachen der Sender:</b> Deutsch, Englisch, Französisch und Italienisch. Mehr Sprachen bedeuten mehr Daten.</li><li><b>Kategorien ordnen:</b> Die Pfeile schieben eine Kategorie nach oben oder unten.</li><li><b>Dein Name</b> erscheint nur in der Begrüssung.</li><li><b>Tage vorladen</b> holt die vergangenen Tage im Hintergrund, etwa 3 bis 4 MB pro Tag. Bei knappem Datenvolumen ausschalten.</li><li><b>Darstellung</b> ganz unten: hell, dunkel oder wie das Gerät.</li></ul></details>
-    <details><summary>🔒 Daten und Replay</summary><ul><li>Einstellungen, Merkliste und Fotos bleiben auf diesem Gerät. iPhone und Mac haben je eine eigene Liste.</li><li>Die Programmdaten kommen aus dem öffentlichen TV-Programmführer von Swisscom. Du brauchst kein Konto.</li><li>Vergangene Tage lädt die App nur einmal, den laufenden Tag alle 30 Minuten neu.</li><li>Replay gibt es in der Regel bis 7 Tage nach Sendeschluss. Bei Zattoo gehört es zu den Abos Premium und Ultimate; einzelne Sender bieten eventuell keines an.</li><li>Nach einem Update die App einmal ganz schliessen und neu öffnen.</li></ul></details></div>`],
+    <details><summary>🔒 Daten und Replay</summary><ul><li>Einstellungen und Merkliste bleiben auf diesem Gerät. iPhone und Mac haben je eine eigene Liste.</li><li>Die Programmdaten kommen aus dem öffentlichen TV-Programmführer von Swisscom. Du brauchst kein Konto.</li><li>Vergangene Tage lädt die App nur einmal, den laufenden Tag alle 30 Minuten neu.</li><li>Replay gibt es in der Regel bis 7 Tage nach Sendeschluss. Bei Zattoo gehört es zu den Abos Premium und Ultimate; einzelne Sender bieten eventuell keines an.</li><li>Nach einem Update die App einmal ganz schliessen und neu öffnen.</li></ul></details></div>`],
   detail(id) {
     const { g } = cards.get(id), a = g.rep, w = watch[itemKey(a)], hero = g.photo || imgUrl(g.img, true);
     const meta = [typeLabel(a), a.dur ? a.dur + " Min." : "", a.type === "movie" ? "" : a.year, a.country].filter(Boolean).map(esc).join(" · ");
@@ -1241,7 +1301,7 @@ const SHEETS = {
       <div class="pair" style="margin-top:16px">${btn(icon("heart", "fill") + (w?.saved ? "Gemerkt" : "Merken"), "save", id, "secondary", `aria-pressed="${!!w?.saved}"`)}${btn(icon("check") + (w?.seen ? "Gesehen ✓" : "Gesehen"), "seen", id, "secondary", `aria-pressed="${!!w?.seen}"`)}</div>
       ${g.plats.length ? `<div class="pair">${PLATFORMS.filter(p => g.plats.includes(p.key)).map(p => `<a class="primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} öffnen</a>`).join("")}</div>` : ""}
       ${a.own ? "" : `<p class="overview">${esc(g.summary || "Keine Beschreibung verfügbar.")}</p>`}
-      ${a.directors.length ? `<p class="hint" style="margin-top:10px">Regie: ${esc(a.directors.join(", "))}</p>` : ""}${a.actors.length ? `<p class="hint">Mit: ${esc(a.actors.join(", "))}</p>` : ""}
+      ${a.directors.length ? `<p class="hint" style="margin-top:10px">Regie: ${esc(a.directors.join(", "))}</p>` : ""}${a.actors.length ? `<p class="hint">Mit: ${esc(a.actors.slice(0, 6).join(", "))}</p>` : ""}
       ${rows ? `<h3>${g.airings.length === 1 ? "Ausstrahlung" : `${g.airings.length} Ausstrahlungen`}</h3><ul class="rows">${rows}</ul>` : ""}
       <h3>Mehr dazu</h3><div class="chips"><a class="chip" href="https://www.imdb.com/find/?q=${q}" target="_blank" rel="noopener">⭐ IMDb</a><a class="chip" href="https://www.youtube.com/results?search_query=${q}%20trailer" target="_blank" rel="noopener">🎬 Trailer</a></div>`];
   },
@@ -1250,16 +1310,9 @@ const SHEETS = {
     const list = listOf(0).filter(a => a.start <= now && a.end > now).sort((a, b) => isFav(b) - isFav(a) || pos.get(a.ch) - pos.get(b.ch));
     return ["Läuft gerade", `<p class="hint" style="margin-bottom:10px">Lieblingssender zuerst</p>${cardList(list.map(a => groupOf(a.group, [a], a)))}`];
   },
-  add: () => ["Was möchtest du dir merken?", `<div class="stack" style="margin-top:8px">${row("📷", "rose", "Foto", "Zum Beispiel aus der Programmzeitschrift", "photo")}${row("🗓️", "indigo", "Aus dem Programm", "Suchen, antippen, merken", "fromProgram")}${row("✏️", "sun", "Selbst eingeben", "Titel genügt", "own")}</div>`],
-  own() {
-    const o = own || (own = { title: "", ch: "", when: "", photo: "" });
-    return ["Sendung merken", `${o.photo ? `<div class="dhero" style="background-image:url('${esc(o.photo)}')"></div>` : ""}
-      <div class="field"><label for="ownTitle">Titel</label><input id="ownTitle" maxlength="120" autocomplete="off" value="${esc(o.title)}" placeholder="z. B. Tatort"></div>
-      <div id="ownHits">${ownHits()}</div>
-      <div class="field"><label for="ownCh">Sender, wenn du ihn weisst</label><select id="ownCh"><option value="">Weiss ich nicht</option>${CHANNELS.filter(c => receivable(c.id)).map(c => `<option value="${c.id}" ${String(c.id) === o.ch ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
-      <div class="field"><label for="ownWhen">Sendezeit, wenn du sie weisst</label><input id="ownWhen" type="datetime-local" value="${esc(o.when)}"></div>
-      <div class="stack">${btn("Merken", "ownSave", "", "primary", o.title.trim() ? "" : "disabled")}</div>`];
-  },
+  add: () => ["Wonach suchst du?", `<div class="stack" style="margin-top:8px">${row("🎯", "lilac", "Genre", "Alle Sendungen eines Genres", "sheet", "pickGenre")}${row("🎭", "rose", "Schauspieler", "Filme und Serien mit einer bestimmten Person", "sheet", "actor")}${row("🔎", "sun", "Titel", "Den Namen eintippen", "findTitle")}</div>`],
+  pickGenre: () => ["Welches Genre?", `<p class="hint" style="margin-bottom:12px">Heute und die letzten 7 Tage, bei deinen Sendern:</p><div id="genreList" style="min-height:50vh">${genresHtml()}</div>`],
+  actor: () => ["Wer soll mitspielen?", `<div class="field" style="margin-top:4px"><input id="actorIn" type="search" maxlength="60" aria-label="Name" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Name eintippen" value="${esc(actorQ)}"></div><div id="actorList" style="min-height:50vh">${actorsHtml()}</div>`],
   filter: () => ["Filter und Reihenfolge", `${ui.providers.length > 1 ? `<h3>Anbieter</h3>${seg("platform", [["all", "Alle"], ...PLATFORMS.filter(p => ui.providers.includes(p.key)).map(p => [p.key, esc(p.label)])], view.platform)}` : ""}
     <h3>Reihenfolge in jeder Kategorie</h3>${seg("sort", [["new", "Neueste zuerst"], ["time", "Nach Uhrzeit"]], ui.sort)}
     <p class="hint" style="margin-top:8px">«Neueste zuerst» richtet sich nach Erscheinungsjahr oder Datum der Folge.</p>
@@ -1275,37 +1328,8 @@ const SHEETS = {
     <div class="stack">${btn("Fertig", "closeSheet", "", "primary")}${btn("Standard wiederherstellen", "orderReset", "", "link")}</div>`],
 };
 
-// Beim Eintippen passende Sendungen aus den geladenen Tagen anbieten
-function ownHits() {
-  const q = own.title.trim().toLowerCase(); if (q.length < 3) return "";
-  const list = [...dayData.values()].flatMap(d => d.list).filter(a => wanted(a) && a.title.toLowerCase().includes(q));
-  const hits = pickAirings(list, 3);
-  return hits.length ? `<h3>Im Programm gefunden</h3>${cardList(hits)}` : "";
-}
-function saveOwn() {
-  const title = own.title.trim(); if (!title) return;
-  const start = own.when ? new Date(own.when).getTime() : 0, id = "own" + Date.now();
-  watch[id] = { a: { own: true, id, group: id, ch: Number(own.ch) || null, start, end: start, dur: 0, type: "own", category: "Sonstige", title, sub: "", summary: "", year: "", released: "", country: "", age: "", rating: null, img: null, genres: [], directors: [], actors: [] },
-    airs: [{ id, ch: Number(own.ch) || null, start, end: start }], saved: Date.now(), seen: 0, photo: own.photo };
-  if (!saveWatch()) { delete watch[id]; return; }
-  closeSheet(); go("merkliste"); toast("Gemerkt.");
-}
-$("#photoIn").addEventListener("change", async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  const url = URL.createObjectURL(f);
-  try {
-    const img = new Image(); img.src = url; await img.decode();
-    const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
-    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    own = { title: "", ch: "", when: "", photo: c.toDataURL("image/jpeg", .75) };
-    openSheet("own");
-  } catch { toast("Dieses Bild lässt sich nicht öffnen."); }
-  finally { URL.revokeObjectURL(url); }
-});
-
 /* ---------- Aktionen ---------- */
-// Nach Merken oder Abhaken: im Programm nur die betroffenen Karten neu zeichnen, damit die Liste stehen bleibt
+// Nach «Merken» oder «Gesehen»: im Programm nur die betroffenen Karten neu zeichnen, damit die Liste stehen bleibt
 function refreshItems() {
   if (tab !== "programm") render();
   else document.querySelectorAll("#content .card").forEach(el => {
@@ -1330,7 +1354,7 @@ function toggleIn(list, v) { const i = list.indexOf(v); if (i < 0) list.push(v);
 
 const ACTIONS = {
   tab: go, closeSheet,
-  sheet: v => openSheet(v),
+  sheet(v) { if (v === "actor") { actorQ = ""; people = []; } openSheet(v); if (v === "actor" || v === "pickGenre") loadWeek(); },
   open: id => openSheet("detail", id),
   seen: id => toggleMark(cards.get(id).g.rep, "seen"),
   save: id => toggleMark(cards.get(id).g.rep, "saved"),
@@ -1347,7 +1371,12 @@ const ACTIONS = {
   type(v) { view.type = v; renderProgram(); },
   platform(v) { view.platform = v; renderProgram(); drawSheet(); },
   sort(v) { ui.sort = v; saveUi(); renderProgram(); drawSheet(); },
-  resetFilter() { view.q = ""; view.type = view.platform = "all"; $("#search").value = ""; renderProgram(); },
+  resetFilter() { resetView(); $("#search").value = ""; renderProgram(); },
+  pickGenre(g) { showPick({ genre: g }); },
+  person(n) { showPick({ person: n }); },
+  pickOff() { resetView(); if (view.day === "week") view.day = 0; openProgram(); },
+  weekRetry() { loadWeek(); },
+  findTitle() { showPick({}); $("#search").focus({ preventScroll: true }); },
   reload: () => load(true),
   retryToday: () => { todayError = ""; render(); ensureToday(); },
   reloadToday() { go("jetzt"); ensureToday(true); },
@@ -1368,10 +1397,6 @@ const ACTIONS = {
     store.set(LS_ORDER, CATEGORY_ORDER); sheet.arg = c; drawSheet(); sheet.arg = ""; render();
   },
   orderReset() { CATEGORY_ORDER = [...DEFAULT_ORDER]; store.set(LS_ORDER, CATEGORY_ORDER); drawSheet(); render(); },
-  photo: () => $("#photoIn").click(),
-  own() { own = null; openSheet("own"); },
-  ownSave: saveOwn,
-  fromProgram() { closeSheet(); go("programm"); window.scrollTo(0, 0); $("#search").focus(); },
 };
 document.addEventListener("click", e => {
   const cat = e.target.closest("a[data-cat]");
@@ -1388,9 +1413,7 @@ document.addEventListener("click", e => {
 let searchTimer = 0;
 document.addEventListener("input", e => {
   if (e.target.id === "search") { view.q = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(renderProgram, 150); }
-  if (e.target.id === "ownTitle") { own.title = e.target.value; $("#ownHits").innerHTML = ownHits(); $('[data-action="ownSave"]').disabled = !own.title.trim(); }
-  if (e.target.id === "ownCh") own.ch = e.target.value;
-  if (e.target.id === "ownWhen") own.when = e.target.value;
+  if (e.target.id === "actorIn") { actorQ = e.target.value; drawFind(); }
 });
 
 /* ---------- Darstellung ---------- */
